@@ -27,6 +27,8 @@ RUN docker-php-serversideup-set-id www-data $USER_ID:$GROUP_ID && \
 
 # Serversideup/php Laravel automations
 ENV PHP_OPCACHE_ENABLE=1 \
+    PHP_OPCACHE_VALIDATE_TIMESTAMPS=1 \
+    PHP_OPCACHE_REVALIDATE_FREQ=0 \
     HEALTHCHECK_PATH=/up \
     AUTORUN_ENABLED=false \
     AUTORUN_DEBUG=true
