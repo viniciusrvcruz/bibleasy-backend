@@ -112,7 +112,8 @@ When adding endpoints, **mirror existing naming**, nesting, and middleware choic
 
 ## Code style and quality (non-negotiables)
 
-- **PSR-12**; run **`./vendor/bin/pint`** (or project CI equivalent) before submitting.
+- **PSR-12**; run **`./vendor/bin/pint`** before submitting (CI runs `pint --test`).
+- **Static analysis**: run **`composer analyse`** (Larastan, config in `phpstan.neon`); CI fails on any error. Type Eloquent relations with generics (`@return HasMany<Verse, $this>`) and add `@mixin` to API Resources so analysis can follow them.
 - **All code comments in English** — inline (`//`), block (`/* */`), and PHPDoc/docblocks on PHP files, tests, config snippets in repo, etc. User-facing API messages may stay as product dictates.
 - **SOLID**, descriptive names, prefer **dependency injection** and small classes over duplication.
 - Prefer **Eloquent** and query builder over raw SQL unless there is a measured need.

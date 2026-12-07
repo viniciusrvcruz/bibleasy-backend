@@ -32,7 +32,7 @@ Contrato JSON do domínio: [docs/modules/](../modules/) do módulo que você alt
 - **Dados:** factories; seed só se o teste exigir.
 - **Determinismo:** sem testes flake.
 - **Comentários no código:** inglês.
-- **Antes do PR:** `./vendor/bin/pint`.
+- **Antes do PR:** `./vendor/bin/pint` e `composer analyse` (Larastan, nível em `phpstan.neon`). O CI falha se algum dos dois acusar erro.
 
 ## Relacionado
 
