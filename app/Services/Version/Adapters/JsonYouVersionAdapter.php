@@ -3,12 +3,12 @@
 namespace App\Services\Version\Adapters;
 
 use App\Enums\BookAbbreviationEnum;
-use App\Services\Version\DTOs\VersionDTO;
+use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\DTOs\BookDTO;
 use App\Services\Version\DTOs\ChapterDTO;
 use App\Services\Version\DTOs\VerseDTO;
+use App\Services\Version\DTOs\VersionDTO;
 use App\Services\Version\Interfaces\VersionAdapterInterface;
-use App\Exceptions\Version\VersionImportException;
 use App\Utils\JsonDecode;
 
 /**
@@ -37,7 +37,7 @@ class JsonYouVersionAdapter implements VersionAdapterInterface
 
         $booksData = $data['books'] ?? null;
 
-        if (!is_array($booksData) || empty($booksData)) {
+        if (! is_array($booksData) || empty($booksData)) {
             throw new VersionImportException('missing_books', "JSON must contain a 'books' array");
         }
 
@@ -54,22 +54,21 @@ class JsonYouVersionAdapter implements VersionAdapterInterface
         $bookTitle = $book['title'] ?? null;
         $bookChapters = $book['chapters'] ?? null;
 
-        if (!$bookId) {
+        if (! $bookId) {
             throw new VersionImportException('missing_book_id', "Book at index {$index} must have an 'id' attribute");
         }
 
-        if (!$bookTitle) {
+        if (! $bookTitle) {
             throw new VersionImportException('missing_book_title', "Book at index {$index} must have a 'title' attribute");
         }
 
-        if (!is_array($bookChapters) || empty($bookChapters)) {
+        if (! is_array($bookChapters) || empty($bookChapters)) {
             throw new VersionImportException('missing_chapters', "Book '{$bookTitle}' must have a 'chapters' array");
         }
 
         $abbreviation = $this->resolveBookAbbreviation($bookId, $index);
 
-        $chapters = collect($bookChapters)->map(fn ($chapter, $chapterIndex) => 
-            $this->parseChapter($chapter, $chapterIndex, $bookTitle)
+        $chapters = collect($bookChapters)->map(fn ($chapter, $chapterIndex) => $this->parseChapter($chapter, $chapterIndex, $bookTitle)
         );
 
         return new BookDTO($bookTitle, $abbreviation, $chapters);
@@ -101,15 +100,14 @@ class JsonYouVersionAdapter implements VersionAdapterInterface
 
         $chapterVerses = $chapter['verses'] ?? null;
 
-        if (!is_array($chapterVerses) || empty($chapterVerses)) {
+        if (! is_array($chapterVerses) || empty($chapterVerses)) {
             throw new VersionImportException(
                 'missing_verses',
                 "Chapter {$chapterId} of book '{$bookTitle}' must have a 'verses' array"
             );
         }
 
-        $verses = collect($chapterVerses)->map(fn ($verse, $verseIndex) => 
-            $this->parseVerse($verse, $verseIndex, (int) $chapterId, $bookTitle)
+        $verses = collect($chapterVerses)->map(fn ($verse, $verseIndex) => $this->parseVerse($verse, $verseIndex, (int) $chapterId, $bookTitle)
         );
 
         return new ChapterDTO((int) $chapterId, $verses);

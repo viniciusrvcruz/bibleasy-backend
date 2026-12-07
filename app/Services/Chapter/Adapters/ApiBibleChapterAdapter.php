@@ -48,7 +48,7 @@ class ApiBibleChapterAdapter extends AbstractCachedChapterAdapter
             ->get($url, [
                 'content-type' => 'json',
                 'include-notes' => 'true',
-                'include-titles' => 'true'
+                'include-titles' => 'true',
             ]);
 
         if (! $response->successful()) {

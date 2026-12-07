@@ -2,6 +2,7 @@
 
 namespace App\Services\Chapter\Parsers;
 
+use App\Enums\VerseTitlePositionEnum;
 use App\Services\Chapter\Parsers\ApiBible\Builders\ChapterVerseBuilder;
 use App\Services\Chapter\Parsers\ApiBible\Processors\ItemProcessor;
 use App\Services\Chapter\Parsers\ApiBible\Processors\ParagraphProcessor;
@@ -9,7 +10,6 @@ use App\Services\Chapter\Parsers\ApiBible\TitleBuffer;
 use App\Services\Chapter\Parsers\ApiBible\ValueObjects\ParsingContext;
 use App\Services\Chapter\Parsers\ApiBible\WarningCollector;
 use App\Services\Chapter\Validators\ReferenceSlugValidator;
-use App\Enums\VerseTitlePositionEnum;
 use Illuminate\Support\Collection;
 
 /**
@@ -19,6 +19,7 @@ use Illuminate\Support\Collection;
 class ApiBibleContentParser
 {
     private readonly ItemProcessor $itemProcessor;
+
     private readonly ParagraphProcessor $paragraphProcessor;
 
     public function __construct(
@@ -26,8 +27,7 @@ class ApiBibleContentParser
         private readonly TitleBuffer $titleBuffer,
         private readonly ChapterVerseBuilder $builder,
         private readonly ReferenceSlugValidator $referenceSlugValidator
-    )
-    {
+    ) {
         $this->itemProcessor = new ItemProcessor($this->builder, $this->titleBuffer, $this->warnings);
         $this->paragraphProcessor = new ParagraphProcessor($this->titleBuffer, $this->itemProcessor, $this->warnings);
     }
@@ -47,7 +47,7 @@ class ApiBibleContentParser
 
         // Flush any remaining titles to the last verse as end
         $lastVerseNumber = $this->builder->getLastVerseNumberWithContent();
-        if ($lastVerseNumber !== null && !$this->titleBuffer->isEmpty()) {
+        if ($lastVerseNumber !== null && ! $this->titleBuffer->isEmpty()) {
             $this->itemProcessor->addTitlesToVerse(
                 $this->titleBuffer->flush(),
                 $lastVerseNumber,

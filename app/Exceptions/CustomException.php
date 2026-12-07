@@ -7,6 +7,7 @@ use Exception;
 abstract class CustomException extends Exception
 {
     protected int $statusCode = 500;
+
     protected string $errorType;
 
     public function __construct(string $type, string $message)

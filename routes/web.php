@@ -13,7 +13,7 @@ Route::get('/', function () {
 Route::prefix('auth/admin')->group(function () {
     Route::get('/redirect/{provider}', [AdminSocialAuthController::class, 'redirect'])
         ->name('admin.auth.redirect');
-    
+
     Route::get('/callback/{provider}', [AdminSocialAuthController::class, 'callback'])
         ->name('admin.auth.callback');
 });
@@ -21,7 +21,7 @@ Route::prefix('auth/admin')->group(function () {
 Route::prefix('auth/user')->group(function () {
     Route::get('/redirect/{provider}', [UserSocialAuthController::class, 'redirect'])
         ->name('user.auth.redirect');
-    
+
     Route::get('/callback/{provider}', [UserSocialAuthController::class, 'callback'])
         ->name('user.auth.callback');
 });

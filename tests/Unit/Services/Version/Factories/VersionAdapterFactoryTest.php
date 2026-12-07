@@ -1,8 +1,8 @@
 <?php
 
-use App\Services\Version\Factories\VersionAdapterFactory;
-use App\Services\Version\Adapters\JsonThiagoBodrukAdapter;
 use App\Exceptions\Version\VersionImportException;
+use App\Services\Version\Adapters\JsonThiagoBodrukAdapter;
+use App\Services\Version\Factories\VersionAdapterFactory;
 use App\Services\Version\Interfaces\VersionAdapterInterface;
 
 describe('VersionAdapterFactory', function () {
@@ -24,4 +24,3 @@ describe('VersionAdapterFactory', function () {
             ->and($adapterNames)->toContain('json_thiago_bodruk');
     });
 });
-

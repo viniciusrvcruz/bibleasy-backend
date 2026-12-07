@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\Cache;
 describe('Version Books', function () {
     it('returns all books of a version with chapters and verses_count', function () {
         $version = Version::factory()->create();
-        
+
         $book1 = Book::factory()->create([
             'version_id' => $version->id,
             'abbreviation' => BookAbbreviationEnum::GEN,
             'name' => BookAbbreviationEnum::GEN->value,
             'order' => 1,
         ]);
-        
+
         $book2 = Book::factory()->create([
             'version_id' => $version->id,
             'abbreviation' => BookAbbreviationEnum::EXO,
@@ -59,19 +59,19 @@ describe('Version Books', function () {
                 'name',
                 'order',
                 'chapters' => [
-                    ['id', 'number', 'verses_count']
-                ]
-            ]
+                    ['id', 'number', 'verses_count'],
+                ],
+            ],
         ]);
-        
+
         // Verifica que os books estão ordenados por order
         $response->assertJsonPath('0.order', 1);
         $response->assertJsonPath('1.order', 2);
-        
+
         // Verifica que os chapters estão ordenados por number
         $response->assertJsonPath('0.chapters.0.number', 1);
         $response->assertJsonPath('0.chapters.1.number', 2);
-        
+
         // Verifica o verses_count
         $response->assertJsonPath('0.chapters.0.verses_count', 31);
         $response->assertJsonPath('0.chapters.1.verses_count', 25);
@@ -80,21 +80,21 @@ describe('Version Books', function () {
 
     it('returns books ordered by order field', function () {
         $version = Version::factory()->create();
-        
+
         $book3 = Book::factory()->create([
             'version_id' => $version->id,
             'abbreviation' => BookAbbreviationEnum::LEV,
             'name' => BookAbbreviationEnum::LEV->value,
             'order' => 3,
         ]);
-        
+
         Book::factory()->create([
             'version_id' => $version->id,
             'abbreviation' => BookAbbreviationEnum::GEN,
             'name' => BookAbbreviationEnum::GEN->value,
             'order' => 1,
         ]);
-        
+
         Book::factory()->create([
             'version_id' => $version->id,
             'abbreviation' => BookAbbreviationEnum::EXO,
@@ -116,7 +116,7 @@ describe('Version Books', function () {
         $book = Book::factory()->create([
             'version_id' => $version->id,
         ]);
-        
+
         Chapter::factory()->create(['number' => 3, 'book_id' => $book->id]);
         Chapter::factory()->create(['number' => 1, 'book_id' => $book->id]);
         Chapter::factory()->create(['number' => 2, 'book_id' => $book->id]);
@@ -132,7 +132,7 @@ describe('Version Books', function () {
     it('returns only books for the specified version', function () {
         $version1 = Version::factory()->create();
         $version2 = Version::factory()->create();
-        
+
         Book::factory()->create([
             'version_id' => $version1->id,
             'abbreviation' => BookAbbreviationEnum::GEN,
@@ -143,7 +143,7 @@ describe('Version Books', function () {
             'abbreviation' => BookAbbreviationEnum::EXO,
             'name' => BookAbbreviationEnum::EXO->value,
         ]);
-        
+
         Book::factory()->create([
             'version_id' => $version2->id,
             'abbreviation' => BookAbbreviationEnum::GEN,
@@ -186,7 +186,7 @@ describe('Version Books', function () {
         $book = Book::factory()->create([
             'version_id' => $version->id,
         ]);
-        
+
         Chapter::factory()->create([
             'number' => 1,
             'book_id' => $book->id,
@@ -226,5 +226,3 @@ describe('Version Books', function () {
         expect(Cache::has($key))->toBeTrue();
     });
 });
-
-

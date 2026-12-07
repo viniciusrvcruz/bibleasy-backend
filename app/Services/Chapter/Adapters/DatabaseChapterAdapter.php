@@ -9,7 +9,6 @@ use App\Services\Chapter\DTOs\ChapterResponseDTO;
 use App\Services\Chapter\DTOs\VerseReferenceResponseDTO;
 use App\Services\Chapter\DTOs\VerseResponseDTO;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 
 /**
  * Fetches chapter content from the database and maps to ChapterResponseDTO.

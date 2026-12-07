@@ -15,7 +15,7 @@ beforeEach(function () {
         'Marcos', 'Lucas', 'João', 'Atos', 'Romanos', '1 Coríntios', '2 Coríntios', 'Gálatas',
         'Efésios', 'Filipenses', 'Colossenses', '1 Tessalonicenses', '2 Tessalonicenses', '1 Timóteo',
         '2 Timóteo', 'Tito', 'Filemom', 'Hebreus', 'Tiago', '1 Pedro', '2 Pedro', '1 João',
-        '2 João', '3 João', 'Judas', 'Apocalipse'
+        '2 João', '3 João', 'Judas', 'Apocalipse',
     ];
 
     $this->validBibleData = function () {
@@ -23,7 +23,7 @@ beforeEach(function () {
         for ($i = 0; $i < 66; $i++) {
             $data[] = [
                 'name' => $this->allBookNames[$i],
-                'chapters' => array_fill(0, 18, array_fill(0, 26, 'Sample verse text'))
+                'chapters' => array_fill(0, 18, array_fill(0, 26, 'Sample verse text')),
             ];
         }
 
@@ -66,7 +66,7 @@ describe('Version Import', function () {
         $response->assertJson([
             ...Arr::except($versionData, 'text_source'),
         ]);
-        
+
         $this->assertDatabaseHas('versions', [
             'abbreviation' => 'Test Version',
             'language' => VersionLanguageEnum::ENGLISH->value,
@@ -105,11 +105,11 @@ describe('Version Import', function () {
 
     it('rejects import with missing chapters', function () {
         $this->actAsAdmin();
-        
+
         $invalidJson = json_encode(array_map(function ($name) {
             return [
                 'name' => $name,
-                'chapters' => []
+                'chapters' => [],
             ];
         }, $this->allBookNames));
 
@@ -130,11 +130,11 @@ describe('Version Import', function () {
 
     it('rejects import with empty verses', function () {
         $this->actAsAdmin();
-        
+
         $invalidJson = json_encode(array_map(function ($name) {
             return [
                 'name' => $name,
-                'chapters' => [['   ', '']]
+                'chapters' => [['   ', '']],
             ];
         }, $this->allBookNames));
 

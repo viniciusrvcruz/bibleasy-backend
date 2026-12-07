@@ -14,7 +14,9 @@ class UsfmLineParser
      */
     public function parseBookName(string $line): ?string
     {
-        if (!str_starts_with($line, '\\h ')) return null;
+        if (! str_starts_with($line, '\\h ')) {
+            return null;
+        }
 
         return trim(substr($line, 3));
     }
@@ -24,7 +26,9 @@ class UsfmLineParser
      */
     public function parseBookAbbreviation(string $line): ?string
     {
-        if (!str_starts_with($line, '\\id ')) return null;
+        if (! str_starts_with($line, '\\id ')) {
+            return null;
+        }
 
         // Extract text after \id marker
         $content = trim(substr($line, 4));
@@ -37,7 +41,9 @@ class UsfmLineParser
      */
     public function parseChapterNumber(string $line): ?int
     {
-        if (!str_starts_with($line, '\\c ')) return null;
+        if (! str_starts_with($line, '\\c ')) {
+            return null;
+        }
 
         preg_match('/^\\\c\s+(\d+)/', $line, $matches);
 
@@ -50,18 +56,20 @@ class UsfmLineParser
      */
     public function parseVerse(string $line, string $book): ?array
     {
-        if (!str_starts_with($line, '\\v ')) return null;
+        if (! str_starts_with($line, '\\v ')) {
+            return null;
+        }
 
         preg_match('/^\\\v\s+(\d+)\s+(.+)$/', $line, $matches);
 
-        if (!isset($matches[1]) || !isset($matches[2])) {
+        if (! isset($matches[1]) || ! isset($matches[2])) {
             Log::warning('Verse not parsed', [
                 'book' => $book,
                 'line' => $line,
             ]);
 
             return null;
-        };
+        }
 
         return [
             'number' => (int) $matches[1],
@@ -83,16 +91,18 @@ class UsfmLineParser
      */
     public function getParagraphMarker(string $line): ?string
     {
-        if (!str_starts_with($line, '\\')) return null;
+        if (! str_starts_with($line, '\\')) {
+            return null;
+        }
 
         // Check each paragraph marker (sorted by length descending to match longer markers first)
         $sortedMarkers = UsfmMarkers::PARAGRAPH_BREAK_MARKERS;
-        usort($sortedMarkers, fn($a, $b) => strlen($b) <=> strlen($a));
+        usort($sortedMarkers, fn ($a, $b) => strlen($b) <=> strlen($a));
 
         foreach ($sortedMarkers as $marker) {
-            $markerPattern = '\\' . $marker;
+            $markerPattern = '\\'.$marker;
             // Check if line starts with marker
-            if (!str_starts_with($line, $markerPattern)) {
+            if (! str_starts_with($line, $markerPattern)) {
                 continue;
             }
 
@@ -114,7 +124,9 @@ class UsfmLineParser
     {
         $paragraphMarker = $this->getParagraphMarker($line);
 
-        if ($paragraphMarker === null) return null;
+        if ($paragraphMarker === null) {
+            return null;
+        }
 
         $markerLength = strlen($paragraphMarker);
         $paragraphText = trim(substr($line, $markerLength));
@@ -127,7 +139,9 @@ class UsfmLineParser
      */
     public function extractMarkerName(string $line): ?string
     {
-        if (!str_starts_with($line, '\\')) return null;
+        if (! str_starts_with($line, '\\')) {
+            return null;
+        }
 
         preg_match('/^\\\\([a-z]+(?:\d+)?)/i', $line, $markerMatches);
 

@@ -3,12 +3,12 @@
 namespace App\Services\Version\Adapters;
 
 use App\Enums\BookAbbreviationEnum;
-use App\Services\Version\DTOs\VersionDTO;
+use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\DTOs\BookDTO;
 use App\Services\Version\DTOs\ChapterDTO;
 use App\Services\Version\DTOs\VerseDTO;
+use App\Services\Version\DTOs\VersionDTO;
 use App\Services\Version\Interfaces\VersionAdapterInterface;
-use App\Exceptions\Version\VersionImportException;
 use App\Utils\JsonDecode;
 
 /**
@@ -39,14 +39,14 @@ class JsonThiagoBodrukAdapter implements VersionAdapterInterface
             $bookName = $book['name'] ?? null;
             $bookChapters = $book['chapters'] ?? null;
 
-            if (!$bookName) {
+            if (! $bookName) {
                 throw new VersionImportException(
                     'missing_book_name',
                     "Book {$bookIndex} must have a 'name' attribute"
                 );
             }
 
-            if (!is_array($bookChapters)) {
+            if (! is_array($bookChapters)) {
                 throw new VersionImportException(
                     'invalid_book_format',
                     "Book {$bookIndex} must be an array of chapters"
@@ -64,7 +64,7 @@ class JsonThiagoBodrukAdapter implements VersionAdapterInterface
         $abbreviation = BookAbbreviationEnum::cases()[$index];
 
         $chapters = collect($bookChapters)->map(function ($verses, $chapterIndex) use ($bookName) {
-            if (!is_array($verses)) {
+            if (! is_array($verses)) {
                 throw new VersionImportException(
                     'invalid_chapter_format',
                     "Chapter {$chapterIndex} of book '{$bookName}' must be an array of verses"
@@ -80,7 +80,7 @@ class JsonThiagoBodrukAdapter implements VersionAdapterInterface
     private function parseChapter(array $verses, int $chapterIndex, string $bookName): ChapterDTO
     {
         $verses = collect($verses)->map(function ($text, $verseIndex) use ($chapterIndex, $bookName) {
-            if(!is_string($text)) {
+            if (! is_string($text)) {
                 throw new VersionImportException(
                     'invalid_verse_format',
                     "Verse {$verseIndex} in chapter {$chapterIndex} of book '{$bookName}' must be a string"
@@ -98,4 +98,3 @@ class JsonThiagoBodrukAdapter implements VersionAdapterInterface
         return new VerseDTO($verseIndex + 1, $text);
     }
 }
-

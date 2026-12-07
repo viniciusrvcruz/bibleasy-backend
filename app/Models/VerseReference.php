@@ -21,4 +21,3 @@ class VerseReference extends Model
         return $this->belongsTo(Verse::class);
     }
 }
-

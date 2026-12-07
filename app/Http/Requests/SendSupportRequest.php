@@ -25,7 +25,7 @@ class SendSupportRequest extends FormRequest
      * Images, short videos, and common documents for support tickets.
      */
     private static function supportAttachmentFileRule(): File
-    {    
+    {
         return File::types([
             // Images
             'image/jpg',

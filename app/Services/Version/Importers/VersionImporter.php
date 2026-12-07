@@ -31,7 +31,7 @@ class VersionImporter
                     'book_id' => $book->id,
                 ]);
 
-                $verses = $chapterDTO->verses->map(fn($verseDTO) => [
+                $verses = $chapterDTO->verses->map(fn ($verseDTO) => [
                     'chapter_id' => $chapter->id,
                     'number' => $verseDTO->number,
                     'text' => $verseDTO->text,
@@ -59,11 +59,12 @@ class VersionImporter
             ->keyBy('number');
 
         // Filter verses that have references
-        $versesWithReferences = $chapterDTO->verses->filter(fn($verseDTO) => 
-            $verses->has($verseDTO->number) && $verseDTO->references->isNotEmpty()
+        $versesWithReferences = $chapterDTO->verses->filter(fn ($verseDTO) => $verses->has($verseDTO->number) && $verseDTO->references->isNotEmpty()
         );
 
-        if ($versesWithReferences->isEmpty()) return;
+        if ($versesWithReferences->isEmpty()) {
+            return;
+        }
 
         $referencesToInsert = [];
 
@@ -81,7 +82,9 @@ class VersionImporter
             }
         }
 
-        if(empty($referencesToInsert)) return;
+        if (empty($referencesToInsert)) {
+            return;
+        }
 
         VerseReference::insert($referencesToInsert);
     }
@@ -89,7 +92,7 @@ class VersionImporter
     /**
      * Sort books by their position in BookAbbreviationEnum
      *
-     * @param Collection<int, BookDTO> $books
+     * @param  Collection<int, BookDTO>  $books
      * @return Collection<int, BookDTO>
      */
     private function sortBooks(Collection $books): Collection

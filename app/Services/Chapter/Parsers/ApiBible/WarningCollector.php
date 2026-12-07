@@ -11,9 +11,7 @@ class WarningCollector
 
     private ?string $versionAbbreviation = null;
 
-    public function __construct(private readonly LoggerInterface $logger)
-    {
-    }
+    public function __construct(private readonly LoggerInterface $logger) {}
 
     /**
      * Sets the version abbreviation so every warning log includes it in context until flush().

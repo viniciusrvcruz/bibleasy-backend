@@ -7,7 +7,7 @@ use App\Enums\VersionTextSourceEnum;
 class VersionImportDTO
 {
     /**
-     * @param array<int, FileDTO> $files
+     * @param  array<int, FileDTO>  $files
      */
     public function __construct(
         public readonly array $files,

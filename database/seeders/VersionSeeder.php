@@ -6,9 +6,9 @@ use App\Enums\BookAbbreviationEnum;
 use App\Enums\VersionLanguageEnum;
 use App\Models\Book;
 use App\Models\Chapter;
-use App\Models\Version;
 use App\Models\Verse;
 use App\Models\VerseReference;
+use App\Models\Version;
 use Illuminate\Database\Seeder;
 
 class VersionSeeder extends Seeder
@@ -18,7 +18,9 @@ class VersionSeeder extends Seeder
      */
     public function run(): void
     {
-        if(app()->isProduction()) return;
+        if (app()->isProduction()) {
+            return;
+        }
 
         // Create a version for development
         $version = Version::create([
@@ -177,7 +179,7 @@ class VersionSeeder extends Seeder
         $text = $verse->text;
         $slug = '1';
 
-        $text .= '{{' . $slug . '}}';
+        $text .= '{{'.$slug.'}}';
 
         VerseReference::create([
             'verse_id' => $verse->id,
@@ -221,4 +223,3 @@ class VersionSeeder extends Seeder
         return 3;
     }
 }
-

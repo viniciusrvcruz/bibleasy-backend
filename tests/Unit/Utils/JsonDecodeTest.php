@@ -24,7 +24,7 @@ describe('JsonDecode', function () {
 
     it('strips UTF-8 BOM from content', function () {
         $bom = pack('H*', 'EFBBBF');
-        $json = $bom . json_encode(['data' => true]);
+        $json = $bom.json_encode(['data' => true]);
 
         $result = JsonDecode::toArray($json);
 

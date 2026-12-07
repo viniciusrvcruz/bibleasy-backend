@@ -12,8 +12,8 @@ class ChapterVerseBuilder
 
     public function getOrCreate(int $verseNumber): VerseBuilder
     {
-        if (!isset($this->verses[$verseNumber])) {
-            $this->verses[$verseNumber] = new VerseBuilder();
+        if (! isset($this->verses[$verseNumber])) {
+            $this->verses[$verseNumber] = new VerseBuilder;
         }
 
         return $this->verses[$verseNumber];
@@ -48,7 +48,7 @@ class ChapterVerseBuilder
         ksort($this->verses);
 
         return collect($this->verses)
-            ->map(fn(VerseBuilder $data, int $number) => new VerseResponseDTO(
+            ->map(fn (VerseBuilder $data, int $number) => new VerseResponseDTO(
                 number: $number,
                 text: rtrim($data->getFullText(), " \t"),
                 titles: collect($data->titles),

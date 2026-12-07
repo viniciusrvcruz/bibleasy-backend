@@ -28,4 +28,3 @@ class AdminSocialAuthController extends Controller
         ]);
     }
 }
-

@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Enums\Auth\AdminAuthProvider;
 use App\Models\Admin;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\App;
 
 class CreateAdminCommand extends Command
 {
@@ -48,7 +47,7 @@ class CreateAdminCommand extends Command
         $token = $admin->createToken('admin-token')->plainTextToken;
 
         $this->info("Admin created successfully with email: {$email}");
-        $this->info("Authentication Token:");
+        $this->info('Authentication Token:');
         $this->line($token);
 
         return Command::SUCCESS;
