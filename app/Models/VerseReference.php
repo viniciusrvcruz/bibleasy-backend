@@ -16,6 +16,9 @@ class VerseReference extends Model
         'text',
     ];
 
+    /**
+     * @return BelongsTo<Verse, $this>
+     */
     public function verse(): BelongsTo
     {
         return $this->belongsTo(Verse::class);

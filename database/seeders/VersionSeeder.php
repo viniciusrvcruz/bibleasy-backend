@@ -126,7 +126,7 @@ class VersionSeeder extends Seeder
 
         $order = 1;
         foreach (BookAbbreviationEnum::cases() as $abbreviation) {
-            $bookName = $bookNames[$abbreviation->value] ?? $abbreviation->value;
+            $bookName = $bookNames[$abbreviation->value];
 
             // Create book
             $book = Book::create([

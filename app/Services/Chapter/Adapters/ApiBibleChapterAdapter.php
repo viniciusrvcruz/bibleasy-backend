@@ -81,7 +81,7 @@ class ApiBibleChapterAdapter extends AbstractCachedChapterAdapter
         );
 
         $book = $version->books()->where('abbreviation', $abbreviation)->first();
-        $bookName = $book?->name ?? $abbreviation->value;
+        $bookName = $book->name ?? $abbreviation->value;
 
         return new ChapterResponseDTO(
             number: $number,

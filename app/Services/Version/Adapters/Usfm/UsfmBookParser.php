@@ -27,7 +27,9 @@ class UsfmBookParser
     {
         $lines = explode("\n", $content);
         $bookName = null;
+        /** @var Collection<int, ChapterDTO> $chapters */
         $chapters = new Collection;
+        /** @var Collection<int, VerseDTO> $currentVerses */
         $currentVerses = new Collection;
         $currentChapterNumber = null;
 
@@ -56,6 +58,7 @@ class UsfmBookParser
                 }
 
                 $currentChapterNumber = $parsedChapterNumber;
+                /** @var Collection<int, VerseDTO> $currentVerses */
                 $currentVerses = new Collection;
 
                 continue;

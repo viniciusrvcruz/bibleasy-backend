@@ -5,6 +5,7 @@ namespace App\Services\User;
 use App\Enums\Auth\UserAuthProvider;
 use App\Models\User;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 
 class UserSocialAuthService
 {
@@ -12,7 +13,10 @@ class UserSocialAuthService
     {
         $redirectUrl = route('user.auth.callback', ['provider' => $provider->value]);
 
-        return Socialite::driver($provider->value)
+        /** @var AbstractProvider $driver */
+        $driver = Socialite::driver($provider->value);
+
+        return $driver
             ->redirectUrl($redirectUrl)
             ->redirect();
     }

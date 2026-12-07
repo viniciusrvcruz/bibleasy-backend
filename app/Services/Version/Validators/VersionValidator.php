@@ -89,11 +89,6 @@ class VersionValidator
      */
     private function validateReference(VerseReferenceDTO $reference, VerseDTO $verse, string $bookName, int $chapterNumber): void
     {
-        // Validate that each reference is an instance of VerseReferenceDTO
-        if (! $reference instanceof VerseReferenceDTO) {
-            throw new VersionImportException('invalid_reference_type', "Reference in verse {$verse->number} of chapter {$chapterNumber} in book '{$bookName}' is not an instance of VerseReferenceDTO");
-        }
-
         // Validate that reference slug is not empty
         if (empty($reference->slug)) {
             throw new VersionImportException('empty_reference_slug', "Reference in verse {$verse->number} of chapter {$chapterNumber} in book '{$bookName}' has empty slug");

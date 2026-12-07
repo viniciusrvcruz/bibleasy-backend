@@ -60,7 +60,7 @@ class UsfmAdapter implements VersionAdapterInterface
     private function getBookAbbreviation(string $content, string $fileName): BookAbbreviationEnum
     {
         $lines = explode("\n", $content);
-        $firstLine = $lines[0] ?? '';
+        $firstLine = $lines[0];
 
         $abbreviation = $this->lineParser->parseBookAbbreviation($firstLine);
 

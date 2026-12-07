@@ -91,7 +91,7 @@ class UsfmReferenceProcessor
         $pattern = '/\\\\rq\s+(.*?)\\\\rq\*/s';
 
         return preg_replace_callback($pattern, function ($match) use (&$references, &$index) {
-            $referenceText = $this->extractAndCleanReferenceText($match[1] ?? '');
+            $referenceText = $this->extractAndCleanReferenceText($match[1]);
 
             if (empty($referenceText)) {
                 return '';

@@ -5,6 +5,7 @@ namespace App\Services\Admin;
 use App\Enums\Auth\AdminAuthProvider;
 use App\Models\Admin;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 
 class AdminSocialAuthService
 {
@@ -12,7 +13,10 @@ class AdminSocialAuthService
     {
         $redirectUrl = route('admin.auth.callback', ['provider' => $provider->value]);
 
-        return Socialite::driver($provider->value)
+        /** @var AbstractProvider $driver */
+        $driver = Socialite::driver($provider->value);
+
+        return $driver
             ->redirectUrl($redirectUrl)
             ->redirect();
     }

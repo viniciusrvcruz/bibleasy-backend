@@ -3,6 +3,7 @@
 namespace App\Services\Chapter\Parsers;
 
 use App\Enums\VerseTitlePositionEnum;
+use App\Services\Chapter\DTOs\VerseResponseDTO;
 use App\Services\Chapter\Parsers\ApiBible\Builders\ChapterVerseBuilder;
 use App\Services\Chapter\Parsers\ApiBible\Processors\ItemProcessor;
 use App\Services\Chapter\Parsers\ApiBible\Processors\ParagraphProcessor;
@@ -66,7 +67,7 @@ class ApiBibleContentParser
     /**
      * Collects reference-slug validation warnings and adds them to the warning collector.
      *
-     * @param  Collection<int, \App\Services\Chapter\DTOs\VerseResponseDTO>  $verses
+     * @param  Collection<int, VerseResponseDTO>  $verses
      */
     private function collectReferenceSlugWarnings(Collection $verses, string $bookId, string $chapterNumber): void
     {
