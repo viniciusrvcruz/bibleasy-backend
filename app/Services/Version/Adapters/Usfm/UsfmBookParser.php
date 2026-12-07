@@ -3,10 +3,10 @@
 namespace App\Services\Version\Adapters\Usfm;
 
 use App\Enums\BookAbbreviationEnum;
+use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\DTOs\BookDTO;
 use App\Services\Version\DTOs\ChapterDTO;
 use App\Services\Version\DTOs\VerseDTO;
-use App\Exceptions\Version\VersionImportException;
 use Illuminate\Support\Collection;
 
 /**
@@ -27,8 +27,10 @@ class UsfmBookParser
     {
         $lines = explode("\n", $content);
         $bookName = null;
-        $chapters = new Collection();
-        $currentVerses = new Collection();
+        /** @var Collection<int, ChapterDTO> $chapters */
+        $chapters = new Collection;
+        /** @var Collection<int, VerseDTO> $currentVerses */
+        $currentVerses = new Collection;
         $currentChapterNumber = null;
 
         foreach ($lines as $lineNumber => $line) {
@@ -43,6 +45,7 @@ class UsfmBookParser
             $parsedBookName = $this->lineParser->parseBookName($line);
             if ($parsedBookName !== null) {
                 $bookName = $parsedBookName;
+
                 continue;
             }
 
@@ -55,7 +58,9 @@ class UsfmBookParser
                 }
 
                 $currentChapterNumber = $parsedChapterNumber;
-                $currentVerses = new Collection();
+                /** @var Collection<int, VerseDTO> $currentVerses */
+                $currentVerses = new Collection;
+
                 continue;
             }
 
@@ -93,11 +98,11 @@ class UsfmBookParser
                     $allReferences = $lastVerse->references->merge($newReferences);
 
                     // Add paragraph text to verse (with newline before the text)
-                    $updatedText = $lastVerse->text . "\n" . $cleanParagraphText;
+                    $updatedText = $lastVerse->text."\n".$cleanParagraphText;
                 } else {
                     // If marker is empty, it's just a paragraph break
                     $allReferences = $lastVerse->references;
-                    $updatedText = $lastVerse->text . "\n";
+                    $updatedText = $lastVerse->text."\n";
                 }
 
                 $currentVerses->push(new VerseDTO(
@@ -105,6 +110,7 @@ class UsfmBookParser
                     $updatedText,
                     $allReferences
                 ));
+
                 continue;
             }
 
@@ -134,16 +140,19 @@ class UsfmBookParser
                     $cleanText,
                     $references
                 ));
+
                 continue;
             }
 
             // Check if line starts with a marker but wasn't processed
             $markerName = $this->lineParser->extractMarkerName($line);
-            if ($markerName === null) continue;
+            if ($markerName === null) {
+                continue;
+            }
 
             // Check if it's a known marker that we handle
             $knownMarkers = UsfmMarkers::getAllKnownMarkers();
-            if (!in_array($markerName, $knownMarkers, true) && $markerName !== 'ch') {
+            if (! in_array($markerName, $knownMarkers, true) && $markerName !== 'ch') {
                 $this->logUnmappedMarker($markerName, $abbreviation->value, $lineNumber + 1);
             }
         }
@@ -153,7 +162,7 @@ class UsfmBookParser
             $chapters->push(new ChapterDTO($currentChapterNumber, $currentVerses));
         }
 
-        if (!$bookName) {
+        if (! $bookName) {
             throw new VersionImportException(
                 'missing_book_name',
                 'Book name (\h marker) not found in USFM file'
@@ -168,6 +177,6 @@ class UsfmBookParser
      */
     private function logUnmappedMarker(string $marker, string $book, int $lineNumber): void
     {
-        $this->markerCleaner->detectUnmappedMarkers('\\' . $marker, $book, $lineNumber);
+        $this->markerCleaner->detectUnmappedMarkers('\\'.$marker, $book, $lineNumber);
     }
 }

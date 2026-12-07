@@ -13,11 +13,17 @@ class Verse extends Model
 
     protected $fillable = ['chapter_id', 'number', 'text'];
 
+    /**
+     * @return BelongsTo<Chapter, $this>
+     */
     public function chapter(): BelongsTo
     {
         return $this->belongsTo(Chapter::class);
     }
 
+    /**
+     * @return HasMany<VerseReference, $this>
+     */
     public function references(): HasMany
     {
         return $this->hasMany(VerseReference::class);

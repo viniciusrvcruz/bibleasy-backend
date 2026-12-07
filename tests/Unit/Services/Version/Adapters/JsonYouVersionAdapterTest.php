@@ -1,13 +1,13 @@
 <?php
 
+use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\Adapters\JsonYouVersionAdapter;
 use App\Services\Version\DTOs\FileDTO;
 use App\Services\Version\DTOs\VersionDTO;
-use App\Exceptions\Version\VersionImportException;
 
 describe('JsonYouVersionAdapter', function () {
     beforeEach(function () {
-        $this->adapter = new JsonYouVersionAdapter();
+        $this->adapter = new JsonYouVersionAdapter;
     });
 
     it('adapts valid youversion json to DTO', function () {
@@ -54,7 +54,7 @@ describe('JsonYouVersionAdapter', function () {
 
     it('removes BOM from content', function () {
         $bom = pack('H*', 'EFBBBF');
-        $json = $bom . json_encode([
+        $json = $bom.json_encode([
             'books' => [
                 [
                     'id' => 'EXO',

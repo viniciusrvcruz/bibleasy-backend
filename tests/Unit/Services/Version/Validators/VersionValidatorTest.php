@@ -1,14 +1,18 @@
 <?php
 
-use App\Services\Version\Validators\VersionValidator;
-use App\Services\Version\DTOs\{VersionDTO, BookDTO, ChapterDTO, VerseDTO, VerseReferenceDTO};
 use App\Enums\BookAbbreviationEnum;
 use App\Enums\VersionTextSourceEnum;
 use App\Exceptions\Version\VersionImportException;
+use App\Services\Version\DTOs\BookDTO;
+use App\Services\Version\DTOs\ChapterDTO;
+use App\Services\Version\DTOs\VerseDTO;
+use App\Services\Version\DTOs\VerseReferenceDTO;
+use App\Services\Version\DTOs\VersionDTO;
+use App\Services\Version\Validators\VersionValidator;
 
 describe('VersionValidator', function () {
     beforeEach(function () {
-        $this->validator = new VersionValidator();
+        $this->validator = new VersionValidator;
     });
 
     it('validates correct structure', function () {
@@ -17,14 +21,14 @@ describe('VersionValidator', function () {
                 'Genesis',
                 BookAbbreviationEnum::GEN,
                 collect([
-                    new ChapterDTO(1, collect([new VerseDTO(1, 'Text')]))
+                    new ChapterDTO(1, collect([new VerseDTO(1, 'Text')])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
 
-        expect(fn() => $this->validator->validate($dto, VersionTextSourceEnum::DATABASE))->not->toThrow(Exception::class);
+        expect(fn () => $this->validator->validate($dto, VersionTextSourceEnum::DATABASE))->not->toThrow(Exception::class);
     });
 
     it('throws exception for book without chapters', function () {
@@ -33,7 +37,7 @@ describe('VersionValidator', function () {
                 'Genesis',
                 BookAbbreviationEnum::GEN,
                 collect()
-            )
+            ),
         ]);
 
         $this->validator->validate(new VersionDTO($books), VersionTextSourceEnum::DATABASE);
@@ -45,7 +49,7 @@ describe('VersionValidator', function () {
                 'Genesis',
                 BookAbbreviationEnum::GEN,
                 collect([new ChapterDTO(1, collect())])
-            )
+            ),
         ]);
 
         $this->validator->validate(new VersionDTO($books), VersionTextSourceEnum::DATABASE);
@@ -57,9 +61,9 @@ describe('VersionValidator', function () {
                 'Genesis',
                 BookAbbreviationEnum::GEN,
                 collect([
-                    new ChapterDTO(1, collect([new VerseDTO(1, '   ')]))
+                    new ChapterDTO(1, collect([new VerseDTO(1, '   ')])),
                 ])
-            )
+            ),
         ]);
 
         $this->validator->validate(new VersionDTO($books), VersionTextSourceEnum::DATABASE);
@@ -69,8 +73,8 @@ describe('VersionValidator', function () {
         $books = collect([
             (object) [
                 'name' => 'Genesis',
-                'chapters' => collect()
-            ]
+                'chapters' => collect(),
+            ],
         ]);
 
         $dto = new VersionDTO($books);
@@ -84,9 +88,9 @@ describe('VersionValidator', function () {
                 'Genesis',
                 BookAbbreviationEnum::GEN,
                 collect([
-                    (object) ['number' => 1, 'verses' => collect()]
+                    (object) ['number' => 1, 'verses' => collect()],
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -101,10 +105,10 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        (object) ['number' => 1, 'text' => 'Text']
-                    ]))
+                        (object) ['number' => 1, 'text' => 'Text'],
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -124,20 +128,20 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text {{1}} with reference {{2}}', $references)
-                    ]))
+                        new VerseDTO(1, 'Verse text {{1}} with reference {{2}}', $references),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
 
-        expect(fn() => $this->validator->validate($dto, VersionTextSourceEnum::DATABASE))->not->toThrow(Exception::class);
+        expect(fn () => $this->validator->validate($dto, VersionTextSourceEnum::DATABASE))->not->toThrow(Exception::class);
     });
 
     it('throws exception when reference is not an instance of VerseReferenceDTO', function () {
         $references = collect([
-            (object) ['slug' => '1', 'text' => 'Reference text']
+            (object) ['slug' => '1', 'text' => 'Reference text'],
         ]);
 
         $books = collect([
@@ -146,10 +150,10 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text {{1}}', $references)
-                    ]))
+                        new VerseDTO(1, 'Verse text {{1}}', $references),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -159,7 +163,7 @@ describe('VersionValidator', function () {
 
     it('throws exception when reference slug is empty', function () {
         $references = collect([
-            new VerseReferenceDTO('', 'Reference text')
+            new VerseReferenceDTO('', 'Reference text'),
         ]);
 
         $books = collect([
@@ -168,10 +172,10 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text', $references)
-                    ]))
+                        new VerseDTO(1, 'Verse text', $references),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -181,7 +185,7 @@ describe('VersionValidator', function () {
 
     it('throws exception when reference text is empty', function () {
         $references = collect([
-            new VerseReferenceDTO('1', '')
+            new VerseReferenceDTO('1', ''),
         ]);
 
         $books = collect([
@@ -190,10 +194,10 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text {{1}}', $references)
-                    ]))
+                        new VerseDTO(1, 'Verse text {{1}}', $references),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -203,7 +207,7 @@ describe('VersionValidator', function () {
 
     it('throws exception when reference slug is missing in verse text', function () {
         $references = collect([
-            new VerseReferenceDTO('1', 'Reference text')
+            new VerseReferenceDTO('1', 'Reference text'),
         ]);
 
         $books = collect([
@@ -212,10 +216,10 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text without the slug', $references)
-                    ]))
+                        new VerseDTO(1, 'Verse text without the slug', $references),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -236,15 +240,15 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Text {{1}} with multiple {{2}} references {{3}}', $references)
-                    ]))
+                        new VerseDTO(1, 'Text {{1}} with multiple {{2}} references {{3}}', $references),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
 
-        expect(fn() => $this->validator->validate($dto, VersionTextSourceEnum::DATABASE))->not->toThrow(Exception::class);
+        expect(fn () => $this->validator->validate($dto, VersionTextSourceEnum::DATABASE))->not->toThrow(Exception::class);
     });
 
     it('throws exception when verse text contains USFM markers', function () {
@@ -254,10 +258,10 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text with \f marker')
-                    ]))
+                        new VerseDTO(1, 'Verse text with \f marker'),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -272,10 +276,10 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text with {invalid} placeholder')
-                    ]))
+                        new VerseDTO(1, 'Verse text with {invalid} placeholder'),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -290,10 +294,10 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text with {{unclosed placeholder')
-                    ]))
+                        new VerseDTO(1, 'Verse text with {{unclosed placeholder'),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -303,7 +307,7 @@ describe('VersionValidator', function () {
 
     it('validates verse text with only text and valid placeholders', function () {
         $references = collect([
-            new VerseReferenceDTO('1', 'Reference text')
+            new VerseReferenceDTO('1', 'Reference text'),
         ]);
 
         $books = collect([
@@ -312,20 +316,20 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Clean verse text with {{1}} placeholder', $references)
-                    ]))
+                        new VerseDTO(1, 'Clean verse text with {{1}} placeholder', $references),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
 
-        expect(fn() => $this->validator->validate($dto, VersionTextSourceEnum::DATABASE))->not->toThrow(Exception::class);
+        expect(fn () => $this->validator->validate($dto, VersionTextSourceEnum::DATABASE))->not->toThrow(Exception::class);
     });
 
     it('throws exception when reference text contains USFM markers', function () {
         $references = collect([
-            new VerseReferenceDTO('1', 'Reference text with \f marker')
+            new VerseReferenceDTO('1', 'Reference text with \f marker'),
         ]);
 
         $books = collect([
@@ -334,10 +338,10 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text with {{1}}', $references)
-                    ]))
+                        new VerseDTO(1, 'Verse text with {{1}}', $references),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -347,7 +351,7 @@ describe('VersionValidator', function () {
 
     it('throws exception when reference text contains malformed placeholders', function () {
         $references = collect([
-            new VerseReferenceDTO('1', 'Reference text with {invalid} placeholder')
+            new VerseReferenceDTO('1', 'Reference text with {invalid} placeholder'),
         ]);
 
         $books = collect([
@@ -356,10 +360,10 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text with {{1}}', $references)
-                    ]))
+                        new VerseDTO(1, 'Verse text with {{1}}', $references),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
@@ -369,7 +373,7 @@ describe('VersionValidator', function () {
 
     it('validates reference text with only clean text', function () {
         $references = collect([
-            new VerseReferenceDTO('1', 'Clean reference text without markers')
+            new VerseReferenceDTO('1', 'Clean reference text without markers'),
         ]);
 
         $books = collect([
@@ -378,15 +382,15 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
-                        new VerseDTO(1, 'Verse text with {{1}}', $references)
-                    ]))
+                        new VerseDTO(1, 'Verse text with {{1}}', $references),
+                    ])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
 
-        expect(fn() => $this->validator->validate($dto, VersionTextSourceEnum::DATABASE))->not->toThrow(Exception::class);
+        expect(fn () => $this->validator->validate($dto, VersionTextSourceEnum::DATABASE))->not->toThrow(Exception::class);
     });
 
     // External API source validation tests
@@ -396,14 +400,14 @@ describe('VersionValidator', function () {
                 'Genesis',
                 BookAbbreviationEnum::GEN,
                 collect([
-                    new ChapterDTO(1, collect([new VerseDTO(1, '')]))
+                    new ChapterDTO(1, collect([new VerseDTO(1, '')])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);
 
-        expect(fn() => $this->validator->validate($dto, VersionTextSourceEnum::API_BIBLE))->not->toThrow(Exception::class);
+        expect(fn () => $this->validator->validate($dto, VersionTextSourceEnum::API_BIBLE))->not->toThrow(Exception::class);
     });
 
     it('throws exception when external API source has non-empty verse text', function () {
@@ -412,9 +416,9 @@ describe('VersionValidator', function () {
                 'Genesis',
                 BookAbbreviationEnum::GEN,
                 collect([
-                    new ChapterDTO(1, collect([new VerseDTO(1, 'Some text')]))
+                    new ChapterDTO(1, collect([new VerseDTO(1, 'Some text')])),
                 ])
-            )
+            ),
         ]);
 
         $dto = new VersionDTO($books);

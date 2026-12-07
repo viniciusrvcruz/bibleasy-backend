@@ -2,11 +2,11 @@
 
 namespace App\Services\Version\Factories;
 
-use App\Services\Version\Interfaces\VersionAdapterInterface;
+use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\Adapters\JsonThiagoBodrukAdapter;
 use App\Services\Version\Adapters\JsonYouVersionAdapter;
 use App\Services\Version\Adapters\UsfmAdapter;
-use App\Exceptions\Version\VersionImportException;
+use App\Services\Version\Interfaces\VersionAdapterInterface;
 
 class VersionAdapterFactory
 {
@@ -20,7 +20,7 @@ class VersionAdapterFactory
     {
         $adapterClass = self::$adapters[$name] ?? null;
 
-        if (!$adapterClass) {
+        if (! $adapterClass) {
             throw new VersionImportException('adapter_not_found', "Adapter for name '{$name}' not found");
         }
 
@@ -32,4 +32,3 @@ class VersionAdapterFactory
         return array_keys(self::$adapters);
     }
 }
-

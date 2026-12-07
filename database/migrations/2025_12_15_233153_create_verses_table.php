@@ -14,7 +14,7 @@ return new class extends Migration
             $table->integer('number');
             $table->text('text');
             $table->timestamps();
-            
+
             $table->unique(['chapter_id', 'number']);
         });
     }

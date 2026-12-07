@@ -122,7 +122,7 @@ describe('Admin Social Authentication', function () {
             $token = $admin->createToken('admin-token')->plainTextToken;
 
             $response = $this->getJson('/api/admin/me', [
-                'Authorization' => 'Bearer ' . $token,
+                'Authorization' => 'Bearer '.$token,
             ]);
 
             $response->assertStatus(200);
@@ -157,7 +157,7 @@ describe('Admin Social Authentication', function () {
             $admin->delete();
 
             $response = $this->getJson('/api/admin/me', [
-                'Authorization' => 'Bearer ' . $token,
+                'Authorization' => 'Bearer '.$token,
             ]);
 
             $response->assertStatus(401);
@@ -173,7 +173,7 @@ describe('Admin Social Authentication', function () {
             $userToken = $user->createToken('user-token')->plainTextToken;
 
             $response = $this->getJson('/api/admin/me', [
-                'Authorization' => 'Bearer ' . $userToken,
+                'Authorization' => 'Bearer '.$userToken,
             ]);
 
             $response->assertStatus(401);

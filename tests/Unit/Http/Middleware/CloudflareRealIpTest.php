@@ -12,8 +12,8 @@ describe('CloudflareRealIp middleware', function () {
         ]);
         $request->headers->set('CF-Connecting-IP', $realIp);
 
-        $middleware = new CloudflareRealIp();
-        $middleware->handle($request, fn () => new Response());
+        $middleware = new CloudflareRealIp;
+        $middleware->handle($request, fn () => new Response);
 
         expect($request->ip())->toBe($realIp);
     });
@@ -24,8 +24,8 @@ describe('CloudflareRealIp middleware', function () {
             'REMOTE_ADDR' => $proxyIp,
         ]);
 
-        $middleware = new CloudflareRealIp();
-        $middleware->handle($request, fn () => new Response());
+        $middleware = new CloudflareRealIp;
+        $middleware->handle($request, fn () => new Response);
 
         expect($request->ip())->toBe($proxyIp);
     });
@@ -37,8 +37,8 @@ describe('CloudflareRealIp middleware', function () {
         ]);
         $request->headers->set('CF-Connecting-IP', 'not-an-ip');
 
-        $middleware = new CloudflareRealIp();
-        $middleware->handle($request, fn () => new Response());
+        $middleware = new CloudflareRealIp;
+        $middleware->handle($request, fn () => new Response);
 
         expect($request->ip())->toBe($proxyIp);
     });
@@ -50,8 +50,8 @@ describe('CloudflareRealIp middleware', function () {
         ]);
         $request->headers->set('CF-Connecting-IP', '');
 
-        $middleware = new CloudflareRealIp();
-        $middleware->handle($request, fn () => new Response());
+        $middleware = new CloudflareRealIp;
+        $middleware->handle($request, fn () => new Response);
 
         expect($request->ip())->toBe($proxyIp);
     });
@@ -63,7 +63,7 @@ describe('CloudflareRealIp middleware', function () {
         $request->headers->set('CF-Connecting-IP', '203.0.113.50');
 
         $expectedResponse = new Response('ok', 200);
-        $middleware = new CloudflareRealIp();
+        $middleware = new CloudflareRealIp;
         $response = $middleware->handle($request, fn () => $expectedResponse);
 
         expect($response)->toBe($expectedResponse);

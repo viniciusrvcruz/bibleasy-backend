@@ -1,13 +1,13 @@
 <?php
 
+use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\Adapters\JsonThiagoBodrukAdapter;
 use App\Services\Version\DTOs\FileDTO;
 use App\Services\Version\DTOs\VersionDTO;
-use App\Exceptions\Version\VersionImportException;
 
 describe('JsonThiagoBodrukAdapter', function () {
     beforeEach(function () {
-        $this->adapter = new JsonThiagoBodrukAdapter();
+        $this->adapter = new JsonThiagoBodrukAdapter;
     });
 
     it('adapts valid json to DTO', function () {
@@ -20,7 +20,7 @@ describe('JsonThiagoBodrukAdapter', function () {
                 content: $json,
                 fileName: 'bible.json',
                 extension: 'json'
-            )
+            ),
         ];
 
         $result = $this->adapter->adapt($files);
@@ -36,15 +36,15 @@ describe('JsonThiagoBodrukAdapter', function () {
     });
 
     it('removes BOM from content', function () {
-        $bom = pack('H*','EFBBBF');
-        $json = $bom . json_encode([['name' => 'Gênesis', 'chapters' => [['Verse']]]]);
+        $bom = pack('H*', 'EFBBBF');
+        $json = $bom.json_encode([['name' => 'Gênesis', 'chapters' => [['Verse']]]]);
 
         $files = [
             new FileDTO(
                 content: $json,
                 fileName: 'bible.json',
                 extension: 'json'
-            )
+            ),
         ];
 
         $result = $this->adapter->adapt($files);
@@ -64,7 +64,7 @@ describe('JsonThiagoBodrukAdapter', function () {
                 content: $json,
                 fileName: 'bible.txt',
                 extension: 'txt'
-            )
+            ),
         ];
 
         $this->adapter->adapt($files);
@@ -78,7 +78,7 @@ describe('JsonThiagoBodrukAdapter', function () {
                 content: $json,
                 fileName: 'bible.json',
                 extension: 'json'
-            )
+            ),
         ];
 
         $this->adapter->adapt($files);
@@ -90,7 +90,7 @@ describe('JsonThiagoBodrukAdapter', function () {
                 content: '{"invalid": "structure"}',
                 fileName: 'bible.json',
                 extension: 'json'
-            )
+            ),
         ];
 
         $this->adapter->adapt($files);
@@ -102,7 +102,7 @@ describe('JsonThiagoBodrukAdapter', function () {
                 content: 'not json at all',
                 fileName: 'bible.json',
                 extension: 'json'
-            )
+            ),
         ];
 
         $this->adapter->adapt($files);
@@ -116,7 +116,7 @@ describe('JsonThiagoBodrukAdapter', function () {
                 content: $json,
                 fileName: 'bible.json',
                 extension: 'json'
-            )
+            ),
         ];
 
         $this->adapter->adapt($files);
@@ -130,7 +130,7 @@ describe('JsonThiagoBodrukAdapter', function () {
                 content: $json,
                 fileName: 'bible.json',
                 extension: 'json'
-            )
+            ),
         ];
 
         $this->adapter->adapt($files);
@@ -144,10 +144,9 @@ describe('JsonThiagoBodrukAdapter', function () {
                 content: $json,
                 fileName: 'bible.json',
                 extension: 'json'
-            )
+            ),
         ];
 
         $this->adapter->adapt($files);
     })->throws(VersionImportException::class, 'must be a string');
 });
-

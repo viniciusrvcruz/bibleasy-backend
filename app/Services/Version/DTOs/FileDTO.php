@@ -10,4 +10,3 @@ class FileDTO
         public readonly string $extension,
     ) {}
 }
-

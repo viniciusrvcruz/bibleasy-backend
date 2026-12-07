@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 class ChapterDTO
 {
     /**
-     * @param Collection<int, VerseDTO> $verses
+     * @param  Collection<int, VerseDTO>  $verses
      */
     public function __construct(
         public readonly int $number,

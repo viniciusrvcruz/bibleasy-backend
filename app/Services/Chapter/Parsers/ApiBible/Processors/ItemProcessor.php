@@ -2,21 +2,25 @@
 
 namespace App\Services\Chapter\Parsers\ApiBible\Processors;
 
+use App\Enums\VerseTitlePositionEnum;
 use App\Services\Chapter\DTOs\VerseReferenceResponseDTO;
+use App\Services\Chapter\DTOs\VerseTitleDTO;
 use App\Services\Chapter\Parsers\ApiBible\Builders\ChapterVerseBuilder;
 use App\Services\Chapter\Parsers\ApiBible\Enums\ItemTypeEnum;
 use App\Services\Chapter\Parsers\ApiBible\TitleBuffer;
 use App\Services\Chapter\Parsers\ApiBible\ValueObjects\ParsingContext;
 use App\Services\Chapter\Parsers\ApiBible\WarningCollector;
-use App\Enums\VerseTitlePositionEnum;
-use App\Services\Chapter\DTOs\VerseTitleDTO;
 
 class ItemProcessor
 {
     private const NOTE_STYLES = ['f', 'fe', 'x', 'ef', 'ex'];
+
     private const NOTE_CONTENT_STYLES = ['ft', 'fqa', 'xt', 'fr', 'fq', 'fv'];
+
     private const PLACEHOLDER_FORMAT = '{{%s}}';
+
     private const TITLE_PLACEHOLDER_FORMAT = '[[%s]]';
+
     private const LOG_TRUNCATE_LENGTH = 50;
 
     private ?int $currentVerseNumber = null;
@@ -25,6 +29,7 @@ class ItemProcessor
     private array $verseReceivedContentThisPara = [];
 
     private bool $isFirstTextInParagraph = false;
+
     private ?int $lastVerseInParagraph = null;
 
     public function __construct(
@@ -42,7 +47,7 @@ class ItemProcessor
     {
         if ($this->lastVerseInParagraph !== null) {
             $verseData = $this->builder->getOrCreate($this->lastVerseInParagraph);
-            if (!str_ends_with($verseData->getFullText(), "\n")) {
+            if (! str_ends_with($verseData->getFullText(), "\n")) {
                 $verseData->appendText("\n");
             }
             $this->lastVerseInParagraph = null;
@@ -104,11 +109,13 @@ class ItemProcessor
             $itemType = ItemTypeEnum::fromItem($item);
             if ($itemType === ItemTypeEnum::TEXT) {
                 $result .= $item['text'] ?? '';
+
                 continue;
             }
             if ($itemType === ItemTypeEnum::NOTE) {
                 $placeholder = $this->processNoteForTitle($item, $context);
                 $result .= $placeholder ?? '';
+
                 continue;
             }
             $result .= $this->extractTextFromItems([$item]);
@@ -126,12 +133,13 @@ class ItemProcessor
         $verseId = $noteItem['attrs']['verseId'] ?? null;
         $noteStyle = $noteItem['attrs']['style'] ?? '';
 
-        if (!in_array($noteStyle, self::NOTE_STYLES, true) || $verseId === null) {
+        if (! in_array($noteStyle, self::NOTE_STYLES, true) || $verseId === null) {
             $this->warnings->add('ApiBibleContentParser: note in title skipped (unknown style or missing verseId).', [
                 'context' => $context->getContextKey(),
                 'note_style' => $noteStyle,
                 'verse_id' => $verseId,
             ]);
+
             return null;
         }
 
@@ -142,6 +150,7 @@ class ItemProcessor
                 'context' => $context->getContextKey(),
                 'verse_id' => $verseId,
             ]);
+
             return null;
         }
 
@@ -152,6 +161,7 @@ class ItemProcessor
                 'verse_id' => $verseId,
                 'note_style' => $noteStyle,
             ]);
+
             return null;
         }
 
@@ -188,7 +198,7 @@ class ItemProcessor
                 VerseTitlePositionEnum::CUSTOM,
                 $slug,
             ));
-            $verseData->appendText("\n" . sprintf(self::TITLE_PLACEHOLDER_FORMAT, $slug));
+            $verseData->appendText("\n".sprintf(self::TITLE_PLACEHOLDER_FORMAT, $slug));
         }
     }
 
@@ -215,6 +225,7 @@ class ItemProcessor
                 'context' => $context->getContextKey(),
                 'verse_attrs_number' => $rawNumber,
             ]);
+
             return;
         }
 
@@ -249,6 +260,7 @@ class ItemProcessor
         $verseNumber = $this->resolveVerseNumber($verseId, $context);
         if ($verseNumber === null) {
             $this->warnSkippedText($text, $context);
+
             return;
         }
 
@@ -257,13 +269,13 @@ class ItemProcessor
 
         // Buffered titles that appear mid-verse (e.g. speaker titles "sp") become
         // custom inline titles with [[slug]] placeholders in the verse text.
-        if (!$this->titleBuffer->isEmpty() && $this->currentVerseNumber === $verseNumber) {
+        if (! $this->titleBuffer->isEmpty() && $this->currentVerseNumber === $verseNumber) {
             $this->flushTitlesAsCustom($this->titleBuffer->flush(), $verseNumber);
         }
 
         // Only add newline before this segment when it's the first text in this paragraph
         // and the verse already has content from a previous paragraph (without trailing newline).
-        if ($this->isFirstTextInParagraph && $verseData->hasContent() && !str_ends_with($verseData->getFullText(), "\n")) {
+        if ($this->isFirstTextInParagraph && $verseData->hasContent() && ! str_ends_with($verseData->getFullText(), "\n")) {
             $verseData->appendText("\n");
         }
         $this->isFirstTextInParagraph = false;
@@ -279,13 +291,14 @@ class ItemProcessor
         $verseId = $item['attrs']['verseId'] ?? null;
         $noteStyle = $item['attrs']['style'] ?? '';
 
-        if (!in_array($noteStyle, self::NOTE_STYLES, true) || $verseId === null) {
+        if (! in_array($noteStyle, self::NOTE_STYLES, true) || $verseId === null) {
             $this->warnings->add('ApiBibleContentParser: note skipped (unknown style or missing verseId).', [
                 'context' => $context->getContextKey(),
                 'paragraph_style' => $context->paragraphStyle,
                 'note_style' => $noteStyle,
                 'verse_id' => $verseId,
             ]);
+
             return;
         }
 
@@ -296,6 +309,7 @@ class ItemProcessor
                 'paragraph_style' => $context->paragraphStyle,
                 'verse_id' => $verseId,
             ]);
+
             return;
         }
 
@@ -308,6 +322,7 @@ class ItemProcessor
                 'verse_number' => $verseNumber,
                 'note_style' => $noteStyle,
             ]);
+
             return;
         }
 
@@ -327,7 +342,7 @@ class ItemProcessor
 
     private function handleChar(array $item, ParsingContext $context): void
     {
-        if (!$context->isChapterLabel && $this->currentVerseNumber !== null) {
+        if (! $context->isChapterLabel && $this->currentVerseNumber !== null) {
             $verseData = $this->builder->getOrCreate($this->currentVerseNumber);
             $this->maybePrependParagraphBreak($verseData, $this->currentVerseNumber, $context);
             $this->verseReceivedContentThisPara[$this->currentVerseNumber] = true;
@@ -339,6 +354,7 @@ class ItemProcessor
                 // So the next item (e.g. text) in the same paragraph is not treated as "first" and won't get an extra \n.
                 $this->isFirstTextInParagraph = false;
             }
+
             return;
         }
 
@@ -361,10 +377,10 @@ class ItemProcessor
     {
         $itemName = $item['name'] ?? '(no name)';
         $itemType = $item['type'] ?? '(no type)';
-        $hasNestedItems = !empty($item['items']) && is_array($item['items']);
+        $hasNestedItems = ! empty($item['items']) && is_array($item['items']);
         $hasText = trim((string) ($item['text'] ?? '')) !== '';
 
-        if ($itemType !== 'tag' && !$hasNestedItems) {
+        if ($itemType !== 'tag' && ! $hasNestedItems) {
             if ($hasText) {
                 $this->warnings->add('ApiBibleContentParser: unhandled text item skipped (content may be lost).', [
                     'context' => $context->getContextKey(),
@@ -373,6 +389,7 @@ class ItemProcessor
                     'text_snippet' => $this->truncate($item['text'] ?? ''),
                 ]);
             }
+
             return;
         }
 
@@ -402,12 +419,14 @@ class ItemProcessor
                         'text_snippet' => $this->truncate($text),
                     ]);
                 }
+
                 continue;
             }
 
             // Direct text nodes inside note are included in note content
             if (($item['type'] ?? '') === 'text') {
                 $result .= (string) ($item['text'] ?? '');
+
                 continue;
             }
 
@@ -441,17 +460,18 @@ class ItemProcessor
     private function parseVerseNumber(string $verseId, ParsingContext $context): ?int
     {
         $prefix = "{$context->bookId}.{$context->chapterNumber}.";
-        if (!str_starts_with($verseId, $prefix)) {
+        if (! str_starts_with($verseId, $prefix)) {
             return null;
         }
 
         $num = substr($verseId, strlen($prefix));
+
         return is_numeric($num) ? (int) $num : null;
     }
 
     private function maybePrependParagraphBreak(object $verseData, int $verseNumber, ParsingContext $context): void
     {
-        if (!$context->isParagraphBreak || !$verseData->hasContent()) {
+        if (! $context->isParagraphBreak || ! $verseData->hasContent()) {
             return;
         }
 
@@ -459,7 +479,7 @@ class ItemProcessor
             return;
         }
 
-        if (!str_ends_with($verseData->getFullText(), "\n")) {
+        if (! str_ends_with($verseData->getFullText(), "\n")) {
             $verseData->appendText("\n");
         }
     }
@@ -485,6 +505,6 @@ class ItemProcessor
             return $text;
         }
 
-        return mb_substr($text, 0, $maxLength) . '…';
+        return mb_substr($text, 0, $maxLength).'…';
     }
 }

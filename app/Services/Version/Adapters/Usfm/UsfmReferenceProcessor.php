@@ -22,7 +22,7 @@ class UsfmReferenceProcessor
      */
     public function process(string $text, int $startIndex = 1, ?string $book = null, ?int $lineNumber = null): array
     {
-        $references = new Collection();
+        $references = new Collection;
         $currentIndex = $startIndex;
 
         // Process all note types defined in NOTE_MARKERS
@@ -50,8 +50,8 @@ class UsfmReferenceProcessor
 
     /**
      * Process note markers (footnotes or cross-references)
-     * 
-     * @param Collection<int, VerseReferenceDTO> $references
+     *
+     * @param  Collection<int, VerseReferenceDTO>  $references
      */
     private function processNoteMarkers(
         string $text,
@@ -69,7 +69,9 @@ class UsfmReferenceProcessor
         return preg_replace_callback($pattern, function ($match) use (&$references, &$index) {
             $referenceText = $this->extractAndCleanReferenceText($match[2] ?? '');
 
-            if (empty($referenceText)) return '';
+            if (empty($referenceText)) {
+                return '';
+            }
 
             return $this->createReferenceAndGetSlug($references, $index++, $referenceText);
         }, $text);
@@ -77,8 +79,8 @@ class UsfmReferenceProcessor
 
     /**
      * Process inline quotation references: \rq TEXT \rq*
-     * 
-     * @param Collection<int, VerseReferenceDTO> $references
+     *
+     * @param  Collection<int, VerseReferenceDTO>  $references
      */
     private function processInlineQuotationReferences(
         string $text,
@@ -89,9 +91,11 @@ class UsfmReferenceProcessor
         $pattern = '/\\\\rq\s+(.*?)\\\\rq\*/s';
 
         return preg_replace_callback($pattern, function ($match) use (&$references, &$index) {
-            $referenceText = $this->extractAndCleanReferenceText($match[1] ?? '');
-            
-            if (empty($referenceText)) return '';
+            $referenceText = $this->extractAndCleanReferenceText($match[1]);
+
+            if (empty($referenceText)) {
+                return '';
+            }
 
             return $this->createReferenceAndGetSlug($references, $index++, $referenceText);
         }, $text);
@@ -104,12 +108,12 @@ class UsfmReferenceProcessor
     {
         foreach (array_keys(UsfmMarkers::NOTE_MARKERS) as $noteType) {
             $escapedNoteType = preg_quote($noteType, '/');
-            
+
             // Remove complete note markers: \noteType ... \noteType*
-            $text = preg_replace('/\\\\' . $escapedNoteType . '[^*]*\\\\' . $escapedNoteType . '\*/', '', $text);
-            
+            $text = preg_replace('/\\\\'.$escapedNoteType.'[^*]*\\\\'.$escapedNoteType.'\*/', '', $text);
+
             // Remove incomplete note markers: \noteType (without closing)
-            $text = preg_replace('/\\\\' . $escapedNoteType . '[^\s]*/', '', $text);
+            $text = preg_replace('/\\\\'.$escapedNoteType.'[^\s]*/', '', $text);
         }
 
         return $text;
@@ -124,9 +128,9 @@ class UsfmReferenceProcessor
         $escapedRefMarker = preg_quote($refMarker, '/');
         $escapedTextMarker = preg_quote($textMarker, '/');
 
-        return '/\\\\' . $escapedNoteType . '\s*\+\s*\\\\' . $escapedRefMarker . 
-            '\s+([^\s\\\\]+)\s+\\\\' . $escapedTextMarker . '\s*(.*?)\\\\' . 
-            $escapedNoteType . '\*/s';
+        return '/\\\\'.$escapedNoteType.'\s*\+\s*\\\\'.$escapedRefMarker.
+            '\s+([^\s\\\\]+)\s+\\\\'.$escapedTextMarker.'\s*(.*?)\\\\'.
+            $escapedNoteType.'\*/s';
     }
 
     /**
@@ -134,11 +138,15 @@ class UsfmReferenceProcessor
      */
     private function extractAndCleanReferenceText(?string $rawText): string
     {
-        if ($rawText === null) return '';
+        if ($rawText === null) {
+            return '';
+        }
 
         $referenceText = trim($rawText);
 
-        if (empty($referenceText)) return '';
+        if (empty($referenceText)) {
+            return '';
+        }
 
         // Remove USFM formatting markers from reference text
         return $this->markerCleaner->clean($referenceText);
@@ -146,8 +154,8 @@ class UsfmReferenceProcessor
 
     /**
      * Create reference DTO and return slug placeholder
-     * 
-     * @param Collection<int, VerseReferenceDTO> $references
+     *
+     * @param  Collection<int, VerseReferenceDTO>  $references
      */
     private function createReferenceAndGetSlug(Collection $references, int $index, string $referenceText): string
     {
@@ -158,6 +166,6 @@ class UsfmReferenceProcessor
             text: $referenceText,
         ));
 
-        return '{{' . $slug . '}}';
+        return '{{'.$slug.'}}';
     }
 }

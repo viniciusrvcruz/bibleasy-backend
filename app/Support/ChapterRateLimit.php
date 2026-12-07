@@ -43,7 +43,7 @@ class ChapterRateLimit
     public static function getVersionId(Request $request): int|string
     {
         $version = $request->route('version');
-        
+
         return $version instanceof Version ? $version->id : $version;
     }
 
@@ -86,7 +86,7 @@ class ChapterRateLimit
             $versionId = self::getVersionId($request);
             $ip = $request->ip();
 
-            $key = $ip . '|' . $versionId;
+            $key = $ip.'|'.$versionId;
 
             return Limit::perMinute(self::MAX_ATTEMPTS_PER_MINUTE)
                 ->by($key)

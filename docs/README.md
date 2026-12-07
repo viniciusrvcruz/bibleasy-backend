@@ -54,4 +54,7 @@ Ver [modules/README.md](./modules/README.md).
 docker compose exec bible_api php artisan test
 docker compose exec bible_api php artisan migrate
 docker compose exec bible_api ./vendor/bin/pint
+docker compose exec bible_api composer analyse   # Larastan (PHPStan)
 ```
+
+O CI roda `pint --test` e o Larastan em todo PR; ambos precisam passar.

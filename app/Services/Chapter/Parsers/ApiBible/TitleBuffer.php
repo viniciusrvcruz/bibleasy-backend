@@ -21,6 +21,7 @@ class TitleBuffer
     {
         $titles = $this->titles;
         $this->titles = [];
+
         return $titles;
     }
 

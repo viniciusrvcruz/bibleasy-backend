@@ -12,9 +12,13 @@ use App\Services\Version\Adapters\Usfm\UsfmMarkers;
 class ParagraphProcessor
 {
     private const CHAPTER_LABEL_STYLE = 'cl';
+
     private const BLANK_PARAGRAPH_STYLE = 'b';
+
     private const SECTION_TITLE_STYLES = ['d', 's', 's1', 's2', 's3', 'qa', 'ms', 'ms1', 'ms2', 'ms3'];
+
     private const SPEAKER_TITLE_STYLES = ['sp'];
+
     private const REFERENCE_TITLE_STYLES = ['r', 'mr'];
 
     public function __construct(
@@ -25,7 +29,7 @@ class ParagraphProcessor
 
     public function process(array $paragraph, ParsingContext $baseContext): void
     {
-        if (!$this->isParagraphTag($paragraph)) {
+        if (! $this->isParagraphTag($paragraph)) {
             $name = $paragraph['name'] ?? '(no name)';
             $type = $paragraph['type'] ?? '(no type)';
             $this->warnings->add('ApiBibleContentParser: non-para content skipped (content may be lost).', [
@@ -33,6 +37,7 @@ class ParagraphProcessor
                 'item_name' => $name,
                 'item_type' => $type,
             ]);
+
             return;
         }
 
@@ -41,30 +46,35 @@ class ParagraphProcessor
 
         if ($style === self::CHAPTER_LABEL_STYLE) {
             $this->processChapterLabel($items, $baseContext, $style);
+
             return;
         }
 
         if ($this->isSectionTitle($style)) {
             $this->processSectionTitle($items, $baseContext);
+
             return;
         }
 
         if ($this->isSpeakerTitle($style)) {
             $this->processSpeakerTitle($items, $baseContext);
+
             return;
         }
 
         if ($this->isReferenceTitle($style)) {
             $this->processReferenceTitle($items, $baseContext);
+
             return;
         }
 
         if ($style === self::BLANK_PARAGRAPH_STYLE) {
             $this->itemProcessor->addBlankLine();
+
             return;
         }
 
-        if ($style !== '' && !$this->isKnownStyle($style)) {
+        if ($style !== '' && ! $this->isKnownStyle($style)) {
             $this->warnings->add('ApiBibleContentParser: unknown paragraph style, content may be lost.', [
                 'context' => $baseContext->getContextKey(),
                 'style' => $style,

@@ -3,12 +3,12 @@
 namespace App\Services\Version\Validators;
 
 use App\Enums\VersionTextSourceEnum;
-use App\Services\Version\DTOs\VersionDTO;
+use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\DTOs\BookDTO;
 use App\Services\Version\DTOs\ChapterDTO;
 use App\Services\Version\DTOs\VerseDTO;
 use App\Services\Version\DTOs\VerseReferenceDTO;
-use App\Exceptions\Version\VersionImportException;
+use App\Services\Version\DTOs\VersionDTO;
 
 class VersionValidator
 {
@@ -16,7 +16,7 @@ class VersionValidator
     {
         foreach ($dto->books as $index => $book) {
             // Validate that each book is an instance of BookDTO
-            if (!$book instanceof BookDTO) {
+            if (! $book instanceof BookDTO) {
                 throw new VersionImportException('invalid_book_type', "Book at index {$index} is not an instance of BookDTO");
             }
 
@@ -26,7 +26,7 @@ class VersionValidator
 
             foreach ($book->chapters as $chapter) {
                 // Validate that each chapter is an instance of ChapterDTO
-                if (!$chapter instanceof ChapterDTO) {
+                if (! $chapter instanceof ChapterDTO) {
                     throw new VersionImportException('invalid_chapter_type', "Chapter in book '{$book->name}' is not an instance of ChapterDTO");
                 }
 
@@ -36,7 +36,7 @@ class VersionValidator
 
                 foreach ($chapter->verses as $verse) {
                     // Validate that each verse is an instance of VerseDTO
-                    if (!$verse instanceof VerseDTO) {
+                    if (! $verse instanceof VerseDTO) {
                         throw new VersionImportException('invalid_verse_type', "Verse in chapter {$chapter->number} of book '{$book->name}' is not an instance of VerseDTO");
                     }
 
@@ -49,7 +49,7 @@ class VersionValidator
 
                         // Validate references
                         foreach ($verse->references as $reference) {
-                            if (!$reference instanceof VerseReferenceDTO) {
+                            if (! $reference instanceof VerseReferenceDTO) {
                                 throw new VersionImportException('invalid_reference_type', "Reference in verse {$verse->number} of chapter {$chapter->number} in book '{$book->name}' is not an instance of VerseReferenceDTO");
                             }
                             $this->validateReference($reference, $verse, $book->name, $chapter->number);
@@ -89,11 +89,6 @@ class VersionValidator
      */
     private function validateReference(VerseReferenceDTO $reference, VerseDTO $verse, string $bookName, int $chapterNumber): void
     {
-        // Validate that each reference is an instance of VerseReferenceDTO
-        if (!$reference instanceof VerseReferenceDTO) {
-            throw new VersionImportException('invalid_reference_type', "Reference in verse {$verse->number} of chapter {$chapterNumber} in book '{$bookName}' is not an instance of VerseReferenceDTO");
-        }
-
         // Validate that reference slug is not empty
         if (empty($reference->slug)) {
             throw new VersionImportException('empty_reference_slug', "Reference in verse {$verse->number} of chapter {$chapterNumber} in book '{$bookName}' has empty slug");
@@ -108,7 +103,7 @@ class VersionValidator
         $this->validateReferenceTextContent($reference, $bookName, $chapterNumber, $verse->number);
 
         // Validate that reference slug exists in verse text
-        $slugPlaceholder = '{{' . $reference->slug . '}}';
+        $slugPlaceholder = '{{'.$reference->slug.'}}';
         if (strpos($verse->text, $slugPlaceholder) === false) {
             throw new VersionImportException('missing_slug_in_verse_text', "Reference with slug '{$reference->slug}' in verse {$verse->number} of chapter {$chapterNumber} in book '{$bookName}' is missing its placeholder '{$slugPlaceholder}' in the verse text");
         }
@@ -124,12 +119,12 @@ class VersionValidator
 
         // Remove all valid slug placeholders ({{slug}}) from the text
         // First, collect all valid slugs from references
-        $validSlugs = $verse->references->map(fn($ref) => $ref->slug)->toArray();
-        
+        $validSlugs = $verse->references->map(fn ($ref) => $ref->slug)->toArray();
+
         // Remove all valid placeholders
         $textWithoutPlaceholders = $text;
         foreach ($validSlugs as $slug) {
-            $textWithoutPlaceholders = str_replace('{{' . $slug . '}}', '', $textWithoutPlaceholders);
+            $textWithoutPlaceholders = str_replace('{{'.$slug.'}}', '', $textWithoutPlaceholders);
         }
 
         $errorMessage = "Verse {$verse->number} in chapter {$chapterNumber} of book '{$bookName}'";

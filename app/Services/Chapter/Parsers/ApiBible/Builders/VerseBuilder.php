@@ -58,6 +58,6 @@ class VerseBuilder
 
     public function getFullText(): string
     {
-        return $this->refPrefix . $this->text;
+        return $this->refPrefix.$this->text;
     }
 }

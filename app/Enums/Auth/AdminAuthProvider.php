@@ -6,4 +6,3 @@ enum AdminAuthProvider: string
 {
     case GOOGLE = 'google';
 }
-
