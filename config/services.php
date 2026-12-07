@@ -40,7 +40,7 @@ return [
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => "/auth/admin/callback/" . AdminAuthProvider::GOOGLE->value,
+        'redirect' => '/auth/admin/callback/'.AdminAuthProvider::GOOGLE->value,
     ],
 
     'api_bible' => [

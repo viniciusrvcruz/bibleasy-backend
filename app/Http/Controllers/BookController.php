@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Book\GetBooksAction;
-use App\Http\Controllers\Controller;
 use App\Http\Resources\BookResource;
 use App\Models\Version;
 
@@ -19,4 +18,3 @@ class BookController extends Controller
         return BookResource::collection($books);
     }
 }
-

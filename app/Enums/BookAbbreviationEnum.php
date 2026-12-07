@@ -71,4 +71,3 @@ enum BookAbbreviationEnum: string
     case JUD = 'jud';
     case REV = 'rev';
 }
-

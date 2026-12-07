@@ -1,10 +1,10 @@
 <?php
 
 use App\Enums\BookAbbreviationEnum;
+use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\Adapters\UsfmAdapter;
 use App\Services\Version\DTOs\FileDTO;
 use App\Services\Version\DTOs\VersionDTO;
-use App\Exceptions\Version\VersionImportException;
 
 describe('UsfmAdapter', function () {
     it('adapts valid USFM file successfully', function () {
@@ -178,7 +178,7 @@ USFM;
         $result = $adapter->adapt([$file]);
 
         $verses = $result->books->first()->chapters->first()->verses;
-        
+
         expect($verses)->not->toBeNull()
             ->and($verses)->not->toBeEmpty()
             ->and($verses->first()->text)->toEndWith("\n");
@@ -193,7 +193,7 @@ USFM;
 
         $adapter = app(UsfmAdapter::class);
 
-        expect(fn() => $adapter->adapt([$file]))
+        expect(fn () => $adapter->adapt([$file]))
             ->toThrow(VersionImportException::class, 'File must have .usfm extension');
     });
 
@@ -206,7 +206,7 @@ USFM;
 
         $adapter = app(UsfmAdapter::class);
 
-        expect(fn() => $adapter->adapt([$file]))
+        expect(fn () => $adapter->adapt([$file]))
             ->toThrow(VersionImportException::class, "Book abbreviation 'INV' from \\id marker does not match any book abbreviation from BookAbbreviationEnum in file mat.usfm");
     });
 
@@ -225,7 +225,7 @@ USFM;
 
         $adapter = app(UsfmAdapter::class);
 
-        expect(fn() => $adapter->adapt([$file]))
+        expect(fn () => $adapter->adapt([$file]))
             ->toThrow(VersionImportException::class, '\\id marker not found in USFM file mat.usfm');
     });
 
@@ -244,7 +244,7 @@ USFM;
 
         $adapter = app(UsfmAdapter::class);
 
-        expect(fn() => $adapter->adapt([$file]))
+        expect(fn () => $adapter->adapt([$file]))
             ->toThrow(VersionImportException::class, 'Book name (\\h marker) not found in USFM file');
     });
 

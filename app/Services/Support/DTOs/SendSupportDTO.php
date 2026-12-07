@@ -8,7 +8,7 @@ use Illuminate\Http\UploadedFile;
 class SendSupportDTO
 {
     /**
-     * @param array<int, UploadedFile> $files
+     * @param  array<int, UploadedFile>  $files
      */
     public function __construct(
         public readonly SupportTypeEnum $type,

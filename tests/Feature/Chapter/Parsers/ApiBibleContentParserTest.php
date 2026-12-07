@@ -248,7 +248,7 @@ describe('ApiBibleContentParser', function () {
                 'name' => 'para',
                 'type' => 'tag',
                 'attrs' => ['style' => 'b'],
-                'items' => []
+                'items' => [],
             ],
             [
                 'name' => 'para',
@@ -273,7 +273,7 @@ describe('ApiBibleContentParser', function () {
     });
 
     it('parses unified api.bible fixture with all structure variants', function () {
-        $path = dirname(__DIR__, 3) . '/Fixtures/api_bible_chapter_content.json';
+        $path = dirname(__DIR__, 3).'/Fixtures/api_bible_chapter_content.json';
         $json = json_decode(file_get_contents($path), true);
         $content = $json['data']['content'];
 

@@ -15,11 +15,17 @@ class OlieFlowSupportService implements SupportServiceInterface
     private const CONFIG_PREFIX = 'services.olie_flow.';
 
     private string $baseUrl;
+
     private string $apiKey;
+
     private int $stepId;
+
     private int $formId;
+
     private int $edgeTypeId;
+
     private int $edgeDescriptionId;
+
     private int $edgeFilesId;
 
     public function __construct()
@@ -264,7 +270,7 @@ class OlieFlowSupportService implements SupportServiceInterface
             return $description;
         }
 
-        return $description . "\n\n" . implode("\n", $lines);
+        return $description."\n\n".implode("\n", $lines);
     }
 
     private function httpClient(): PendingRequest
@@ -275,11 +281,11 @@ class OlieFlowSupportService implements SupportServiceInterface
 
     private function getRequiredConfig(string $key): string
     {
-        $value = config(self::CONFIG_PREFIX . $key);
+        $value = config(self::CONFIG_PREFIX.$key);
 
         if (empty($value)) {
             throw SupportException::missingConfiguration(
-                'Missing required configuration: ' . self::CONFIG_PREFIX . $key
+                'Missing required configuration: '.self::CONFIG_PREFIX.$key
             );
         }
 
@@ -305,7 +311,7 @@ class OlieFlowSupportService implements SupportServiceInterface
     }
 
     /**
-     * @param array<string, mixed> $context
+     * @param  array<string, mixed>  $context
      */
     private function logSupportFailure(
         SendSupportDTO $dto,

@@ -13,11 +13,17 @@ class Chapter extends Model
 
     protected $fillable = ['number', 'book_id'];
 
+    /**
+     * @return BelongsTo<Book, $this>
+     */
     public function book(): BelongsTo
     {
         return $this->belongsTo(Book::class);
     }
 
+    /**
+     * @return HasMany<Verse, $this>
+     */
     public function verses(): HasMany
     {
         return $this->hasMany(Verse::class);

@@ -8,8 +8,7 @@ use App\Services\Version\DTOs\VersionDTO;
 interface VersionAdapterInterface
 {
     /**
-     * @param array<int, FileDTO> $files
+     * @param  array<int, FileDTO>  $files
      */
     public function adapt(array $files): VersionDTO;
 }
-

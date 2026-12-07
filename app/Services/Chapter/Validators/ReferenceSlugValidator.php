@@ -28,10 +28,10 @@ class ReferenceSlugValidator
         foreach ($verses as $verse) {
             $verseText = $verse->text;
             $titleTexts = $verse->titles->map(fn ($t) => $t->text)->implode(' ');
-            $combinedText = $verseText . ' ' . $titleTexts;
+            $combinedText = $verseText.' '.$titleTexts;
 
             foreach ($verse->references as $reference) {
-                $placeholder = '{{' . $reference->slug . '}}';
+                $placeholder = '{{'.$reference->slug.'}}';
                 if (! str_contains($combinedText, $placeholder)) {
                     $warnings[] = [
                         'message' => 'ApiBibleContentParser: reference slug missing from verse and title text.',
@@ -49,7 +49,7 @@ class ReferenceSlugValidator
                 if ($title->position !== VerseTitlePositionEnum::CUSTOM || $title->slug === null) {
                     continue;
                 }
-                $placeholder = '[[' . $title->slug . ']]';
+                $placeholder = '[['.$title->slug.']]';
                 if (! str_contains($verseText, $placeholder)) {
                     $warnings[] = [
                         'message' => 'ApiBibleContentParser: title slug missing from verse text.',
@@ -74,6 +74,6 @@ class ReferenceSlugValidator
             return $text;
         }
 
-        return mb_substr($text, 0, $maxLength) . '…';
+        return mb_substr($text, 0, $maxLength).'…';
     }
 }

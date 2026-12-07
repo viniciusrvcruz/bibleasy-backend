@@ -19,7 +19,7 @@ describe('Version Index', function () {
         Version::factory()->create(['language' => VersionLanguageEnum::PORTUGUESE_BR->value]);
         Version::factory()->create(['language' => VersionLanguageEnum::PORTUGUESE_BR->value]);
 
-        $response = $this->getJson('/api/versions?language=' . VersionLanguageEnum::PORTUGUESE_BR->value);
+        $response = $this->getJson('/api/versions?language='.VersionLanguageEnum::PORTUGUESE_BR->value);
 
         $response->assertStatus(200);
         $response->assertJsonCount(2);

@@ -1,0 +1,16 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app/
+        - bootstrap/app.php
+        - config/
+        - database/
+        - routes/
+
+    level: 5
+
+    # Validators deliberately re-check DTO types at runtime because adapters build
+    # collections from untrusted input; don't treat PHPDoc generics as guarantees.
+    treatPhpDocTypesAsCertain: false

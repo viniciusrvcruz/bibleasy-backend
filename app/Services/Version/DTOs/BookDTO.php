@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 class BookDTO
 {
     /**
-     * @param Collection<int, ChapterDTO> $chapters
+     * @param  Collection<int, ChapterDTO>  $chapters
      */
     public function __construct(
         public readonly string $name,

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\VersionRequest;
 use App\Http\Resources\VersionResource;
 use App\Models\Version;
@@ -15,7 +14,7 @@ class VersionController extends Controller
     public function index()
     {
         $versions = Version::query()
-            ->when(request('language'), fn($q, $lang) => $q->where('language', $lang))
+            ->when(request('language'), fn ($q, $lang) => $q->where('language', $lang))
             ->get();
 
         return VersionResource::collection($versions);

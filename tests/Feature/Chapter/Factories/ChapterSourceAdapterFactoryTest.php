@@ -4,8 +4,8 @@ use App\Enums\VersionTextSourceEnum;
 use App\Models\Version;
 use App\Services\Chapter\Adapters\ApiBibleChapterAdapter;
 use App\Services\Chapter\Adapters\DatabaseChapterAdapter;
-use App\Services\Chapter\Interfaces\ChapterSourceAdapterInterface;
 use App\Services\Chapter\Factories\ChapterSourceAdapterFactory;
+use App\Services\Chapter\Interfaces\ChapterSourceAdapterInterface;
 
 describe('ChapterSourceAdapterFactory', function () {
     it('returns DatabaseChapterAdapter when text_source is DATABASE', function () {

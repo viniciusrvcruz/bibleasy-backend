@@ -5,8 +5,8 @@ namespace App\Services\Version;
 use App\Models\Version;
 use App\Services\Version\DTOs\VersionImportDTO;
 use App\Services\Version\Factories\VersionAdapterFactory;
-use App\Services\Version\Validators\VersionValidator;
 use App\Services\Version\Importers\VersionImporter;
+use App\Services\Version\Validators\VersionValidator;
 use Illuminate\Support\Facades\DB;
 
 class VersionImportService

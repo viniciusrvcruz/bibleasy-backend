@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
+/**
+ * @property VersionTextSourceEnum|null $text_source
+ */
 class Version extends Model
 {
     use HasFactory;
@@ -30,11 +33,17 @@ class Version extends Model
         ];
     }
 
+    /**
+     * @return HasMany<Book, $this>
+     */
     public function books(): HasMany
     {
         return $this->hasMany(Book::class);
     }
 
+    /**
+     * @return HasManyThrough<Chapter, Book, $this>
+     */
     public function chapters(): HasManyThrough
     {
         return $this->hasManyThrough(Chapter::class, Book::class);

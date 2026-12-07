@@ -3,12 +3,12 @@
 namespace App\Services\Version\Adapters;
 
 use App\Enums\BookAbbreviationEnum;
+use App\Exceptions\Version\VersionImportException;
+use App\Services\Version\Adapters\Usfm\UsfmBookParser;
+use App\Services\Version\Adapters\Usfm\UsfmLineParser;
 use App\Services\Version\DTOs\FileDTO;
 use App\Services\Version\DTOs\VersionDTO;
 use App\Services\Version\Interfaces\VersionAdapterInterface;
-use App\Services\Version\Adapters\Usfm\UsfmBookParser;
-use App\Services\Version\Adapters\Usfm\UsfmLineParser;
-use App\Exceptions\Version\VersionImportException;
 
 /**
  * Adapter for USFM (Unified Standard Format Markers) format
@@ -22,12 +22,13 @@ class UsfmAdapter implements VersionAdapterInterface
     ) {}
 
     /**
-     * @param array<int, FileDTO> $files
+     * @param  array<int, FileDTO>  $files
      */
     public function adapt(array $files): VersionDTO
     {
-        if (empty($files))
+        if (empty($files)) {
             throw new VersionImportException('no_files', 'No files provided');
+        }
 
         $books = collect($files)->map(function ($file) {
             $this->validateFile($file);
@@ -59,14 +60,14 @@ class UsfmAdapter implements VersionAdapterInterface
     private function getBookAbbreviation(string $content, string $fileName): BookAbbreviationEnum
     {
         $lines = explode("\n", $content);
-        $firstLine = $lines[0] ?? '';
+        $firstLine = $lines[0];
 
         $abbreviation = $this->lineParser->parseBookAbbreviation($firstLine);
 
         if ($abbreviation === null) {
             throw new VersionImportException(
                 'missing_id_marker',
-                '\\id marker not found in USFM file ' . $fileName
+                '\\id marker not found in USFM file '.$fileName
             );
         }
 
