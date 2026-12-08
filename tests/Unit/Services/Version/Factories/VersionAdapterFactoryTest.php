@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\Adapters\JsonThiagoBodrukAdapter;
 use App\Services\Version\Factories\VersionAdapterFactory;

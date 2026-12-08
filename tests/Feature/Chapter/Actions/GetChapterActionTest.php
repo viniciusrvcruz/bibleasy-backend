@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Actions\Chapter\GetChapterAction;
 use App\Enums\BookAbbreviationEnum;
 use App\Enums\VersionTextSourceEnum;

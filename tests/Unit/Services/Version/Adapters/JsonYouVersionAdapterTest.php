@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\Adapters\JsonYouVersionAdapter;
 use App\Services\Version\DTOs\FileDTO;

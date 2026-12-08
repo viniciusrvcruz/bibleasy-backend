@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\VersionTextSourceEnum;
 use App\Models\Version;
 use App\Services\Chapter\Adapters\ApiBibleChapterAdapter;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\BookAbbreviationEnum;
 use App\Enums\VersionTextSourceEnum;
 use App\Exceptions\Version\VersionImportException;

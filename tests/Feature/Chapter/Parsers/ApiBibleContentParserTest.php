@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\VerseTitlePositionEnum;
 use App\Enums\VerseTitleTypeEnum;
 use App\Services\Chapter\Parsers\ApiBibleContentParser;

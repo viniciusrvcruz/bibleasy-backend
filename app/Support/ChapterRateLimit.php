@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Support;
 
 use App\Models\Version;
@@ -30,7 +32,7 @@ class ChapterRateLimit
         $configuredKey = config('app.api_key');
         $headerValue = $request->header(self::API_KEY_HEADER);
 
-        if (empty($headerValue)) {
+        if (! is_string($configuredKey) || $configuredKey === '' || ! is_string($headerValue) || $headerValue === '') {
             return false;
         }
 

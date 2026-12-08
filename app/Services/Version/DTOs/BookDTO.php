@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Version\DTOs;
 
 use App\Enums\BookAbbreviationEnum;

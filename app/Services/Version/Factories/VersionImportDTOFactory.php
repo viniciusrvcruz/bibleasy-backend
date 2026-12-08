@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Version\Factories;
 
 use App\Enums\VersionTextSourceEnum;
@@ -28,7 +30,7 @@ class VersionImportDTOFactory
             versionAbbreviation: $request->input('abbreviation'),
             versionName: $request->input('name'),
             language: $request->input('language'),
-            copyright: $request->input('copyright', ''),
+            copyright: $request->input('copyright'),
             textSource: $textSource,
             externalVersionId: $request->input('external_version_id'),
             cacheTtl: $textSource !== VersionTextSourceEnum::DATABASE

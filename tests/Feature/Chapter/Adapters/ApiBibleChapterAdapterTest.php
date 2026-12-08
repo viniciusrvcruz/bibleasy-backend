@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\BookAbbreviationEnum;
 use App\Enums\VersionTextSourceEnum;
 use App\Exceptions\Chapter\ChapterSourceException;
@@ -30,6 +32,31 @@ describe('ApiBibleChapterAdapter', function () {
             ->toThrow(function (ChapterSourceException $e) {
                 expect($e->getErrorType())->toBe('chapter_not_found')
                     ->and($e->getMessage())->toContain('Chapter 999 not found');
+            });
+
+        Http::assertNothingSent();
+    });
+
+    it('throws externalApiError when Api.Bible is not configured', function () {
+        $version = Version::factory()->create([
+            'text_source' => VersionTextSourceEnum::API_BIBLE,
+            'external_version_id' => 'bible-id',
+        ]);
+        $book = Book::factory()->create([
+            'version_id' => $version->id,
+            'abbreviation' => BookAbbreviationEnum::PSA,
+        ]);
+        Chapter::factory()->create(['number' => 1, 'book_id' => $book->id]);
+
+        config(['services.api_bible.key' => null, 'services.api_bible.base_url' => null]);
+        Http::fake();
+
+        $adapter = app(ApiBibleChapterAdapter::class);
+
+        expect(fn () => $adapter->getChapter($version, BookAbbreviationEnum::PSA, 1))
+            ->toThrow(function (ChapterSourceException $e) {
+                expect($e->getErrorType())->toBe('external_api_error')
+                    ->and($e->getMessage())->toBe('API Bible is not configured.');
             });
 
         Http::assertNothingSent();

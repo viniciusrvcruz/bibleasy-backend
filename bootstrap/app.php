@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Middleware\CheckChapterRateLimitBlock;
 use App\Http\Middleware\CloudflareRealIp;
 use Illuminate\Foundation\Application;

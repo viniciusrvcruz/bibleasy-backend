@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Version\DTOs;
 
 use App\Enums\VersionTextSourceEnum;
@@ -15,7 +17,7 @@ class VersionImportDTO
         public readonly string $versionAbbreviation,
         public readonly string $versionName,
         public readonly string $language,
-        public readonly string $copyright,
+        public readonly ?string $copyright,
         public readonly VersionTextSourceEnum $textSource,
         public readonly ?string $externalVersionId = null,
         public readonly ?int $cacheTtl = null,
