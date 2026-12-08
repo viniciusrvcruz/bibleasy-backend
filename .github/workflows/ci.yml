@@ -3,6 +3,16 @@ name: CI (Continuous Integration)
 on:
   pull_request:
     branches: [main, develop]
+  # Pushes to main gate the deploy (see cd.yml); develop keeps its history green.
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
