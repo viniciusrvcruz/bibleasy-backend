@@ -27,11 +27,13 @@ describe('ApiBibleChapterAdapter', function () {
 
         $adapter = app(ApiBibleChapterAdapter::class);
 
-        expect(fn () => $adapter->getChapter($version, BookAbbreviationEnum::PSA, 999))
-            ->toThrow(function (ChapterSourceException $e) {
-                expect($e->getErrorType())->toBe('chapter_not_found')
-                    ->and($e->getMessage())->toContain('Chapter 999 not found');
-            });
+        try {
+            $adapter->getChapter($version, BookAbbreviationEnum::PSA, 999);
+            $this->fail('Expected '.ChapterSourceException::class.' to be thrown.');
+        } catch (ChapterSourceException $e) {
+            expect($e->getErrorType())->toBe('chapter_not_found')
+                ->and($e->getMessage())->toContain('Chapter 999 not found');
+        }
 
         Http::assertNothingSent();
     });
@@ -52,11 +54,13 @@ describe('ApiBibleChapterAdapter', function () {
 
         $adapter = app(ApiBibleChapterAdapter::class);
 
-        expect(fn () => $adapter->getChapter($version, BookAbbreviationEnum::PSA, 1))
-            ->toThrow(function (ChapterSourceException $e) {
-                expect($e->getErrorType())->toBe('external_api_error')
-                    ->and($e->getMessage())->toBe('API Bible is not configured.');
-            });
+        try {
+            $adapter->getChapter($version, BookAbbreviationEnum::PSA, 1);
+            $this->fail('Expected '.ChapterSourceException::class.' to be thrown.');
+        } catch (ChapterSourceException $e) {
+            expect($e->getErrorType())->toBe('external_api_error')
+                ->and($e->getMessage())->toBe('API Bible is not configured.');
+        }
 
         Http::assertNothingSent();
     });
@@ -123,11 +127,13 @@ describe('ApiBibleChapterAdapter', function () {
 
         $adapter = app(ApiBibleChapterAdapter::class);
 
-        expect(fn () => $adapter->getChapter($version, BookAbbreviationEnum::PSA, 119))
-            ->toThrow(function (ChapterSourceException $e) {
-                expect($e->getErrorType())->toBe('external_api_error')
-                    ->and($e->getMessage())->toContain('API Bible request failed');
-            });
+        try {
+            $adapter->getChapter($version, BookAbbreviationEnum::PSA, 119);
+            $this->fail('Expected '.ChapterSourceException::class.' to be thrown.');
+        } catch (ChapterSourceException $e) {
+            expect($e->getErrorType())->toBe('external_api_error')
+                ->and($e->getMessage())->toContain('API Bible request failed');
+        }
     });
 
     it('includes HTTP status, bible chapter context and error JSON in externalApiError message', function () {
@@ -152,15 +158,17 @@ describe('ApiBibleChapterAdapter', function () {
 
         $adapter = app(ApiBibleChapterAdapter::class);
 
-        expect(fn () => $adapter->getChapter($version, BookAbbreviationEnum::PSA, 119))
-            ->toThrow(function (ChapterSourceException $e) {
-                expect($e->getErrorType())->toBe('external_api_error')
-                    ->and($e->getMessage())->toContain('HTTP 401')
-                    ->and($e->getMessage())->toContain('bible-id')
-                    ->and($e->getMessage())->toContain('PSA.119')
-                    ->and($e->getMessage())->toContain('Response:')
-                    ->and($e->getMessage())->toContain('Invalid API key');
-            });
+        try {
+            $adapter->getChapter($version, BookAbbreviationEnum::PSA, 119);
+            $this->fail('Expected '.ChapterSourceException::class.' to be thrown.');
+        } catch (ChapterSourceException $e) {
+            expect($e->getErrorType())->toBe('external_api_error')
+                ->and($e->getMessage())->toContain('HTTP 401')
+                ->and($e->getMessage())->toContain('bible-id')
+                ->and($e->getMessage())->toContain('PSA.119')
+                ->and($e->getMessage())->toContain('Response:')
+                ->and($e->getMessage())->toContain('Invalid API key');
+        }
     });
 
     it('throws invalidResponse when API response structure is invalid', function () {
@@ -182,10 +190,12 @@ describe('ApiBibleChapterAdapter', function () {
 
         $adapter = app(ApiBibleChapterAdapter::class);
 
-        expect(fn () => $adapter->getChapter($version, BookAbbreviationEnum::PSA, 119))
-            ->toThrow(function (ChapterSourceException $e) {
-                expect($e->getErrorType())->toBe('invalid_response')
-                    ->and($e->getMessage())->toBe('Invalid API Bible response structure.');
-            });
+        try {
+            $adapter->getChapter($version, BookAbbreviationEnum::PSA, 119);
+            $this->fail('Expected '.ChapterSourceException::class.' to be thrown.');
+        } catch (ChapterSourceException $e) {
+            expect($e->getErrorType())->toBe('invalid_response')
+                ->and($e->getMessage())->toBe('Invalid API Bible response structure.');
+        }
     });
 });
