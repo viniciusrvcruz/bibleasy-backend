@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\BookAbbreviationEnum;
 use App\Enums\VersionTextSourceEnum;
 use App\Exceptions\Version\VersionImportException;
@@ -77,6 +79,7 @@ describe('VersionValidator', function () {
             ],
         ]);
 
+        // @phpstan-ignore argument.type (intentionally invalid input for the validator)
         $dto = new VersionDTO($books);
 
         $this->validator->validate($dto, VersionTextSourceEnum::DATABASE);
@@ -87,6 +90,7 @@ describe('VersionValidator', function () {
             new BookDTO(
                 'Genesis',
                 BookAbbreviationEnum::GEN,
+                // @phpstan-ignore argument.type (intentionally invalid input for the validator)
                 collect([
                     (object) ['number' => 1, 'verses' => collect()],
                 ])
@@ -104,6 +108,7 @@ describe('VersionValidator', function () {
                 'Genesis',
                 BookAbbreviationEnum::GEN,
                 collect([
+                    // @phpstan-ignore argument.type (intentionally invalid input for the validator)
                     new ChapterDTO(1, collect([
                         (object) ['number' => 1, 'text' => 'Text'],
                     ])),
@@ -150,6 +155,7 @@ describe('VersionValidator', function () {
                 BookAbbreviationEnum::GEN,
                 collect([
                     new ChapterDTO(1, collect([
+                        // @phpstan-ignore argument.type (intentionally invalid input for the validator)
                         new VerseDTO(1, 'Verse text {{1}}', $references),
                     ])),
                 ])

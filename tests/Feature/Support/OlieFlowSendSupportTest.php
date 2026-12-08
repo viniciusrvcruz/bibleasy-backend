@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\Support\SupportTypeEnum;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;

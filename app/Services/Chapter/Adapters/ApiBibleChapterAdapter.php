@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Chapter\Adapters;
 
 use App\Enums\BookAbbreviationEnum;
@@ -33,7 +35,7 @@ class ApiBibleChapterAdapter extends AbstractCachedChapterAdapter
 
         $externalId = $version->external_version_id;
 
-        $baseUrl = rtrim(config('services.api_bible.base_url'), '/');
+        $baseUrl = rtrim((string) config('services.api_bible.base_url'), '/');
         $key = config('services.api_bible.key');
 
         if (empty($baseUrl) || empty($key)) {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\Auth\UserAuthProvider;
 use App\Models\Admin;
 use App\Models\User;
@@ -18,7 +20,7 @@ describe('User Social Authentication', function () {
 
             $response->assertStatus(302);
 
-            $redirectUrl = $response->getTargetUrl();
+            $redirectUrl = (string) $response->headers->get('Location');
             $parsedQuery = [];
             parse_str(parse_url($redirectUrl)['query'] ?? '', $parsedQuery);
 

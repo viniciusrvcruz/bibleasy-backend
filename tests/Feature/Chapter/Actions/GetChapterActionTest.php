@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Actions\Chapter\GetChapterAction;
 use App\Enums\BookAbbreviationEnum;
 use App\Enums\VersionTextSourceEnum;
@@ -7,7 +9,6 @@ use App\Models\Book;
 use App\Models\Chapter;
 use App\Models\Verse;
 use App\Models\Version;
-use App\Services\Chapter\DTOs\ChapterResponseDTO;
 use Illuminate\Support\Facades\Cache;
 
 describe('GetChapterAction', function () {
@@ -25,8 +26,7 @@ describe('GetChapterAction', function () {
         $action = app(GetChapterAction::class);
         $result = $action->execute(1, BookAbbreviationEnum::GEN, $version);
 
-        expect($result)->toBeInstanceOf(ChapterResponseDTO::class)
-            ->and($result->number)->toBe(1)
+        expect($result->number)->toBe(1)
             ->and($result->verses)->toHaveCount(1);
     });
 

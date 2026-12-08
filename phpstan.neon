@@ -1,5 +1,6 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    - vendor/pestphp/pest-plugin-phpstan/extension.neon
 
 parameters:
     paths:
@@ -8,6 +9,7 @@ parameters:
         - config/
         - database/
         - routes/
+        - tests/
 
     level: 5
 

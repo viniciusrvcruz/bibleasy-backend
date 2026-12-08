@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Version\Factories;
 
 use App\Enums\VersionTextSourceEnum;
 use App\Services\Version\DTOs\FileDTO;
 use App\Services\Version\DTOs\VersionImportDTO;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 
 class VersionImportDTOFactory
 {
@@ -14,7 +17,7 @@ class VersionImportDTOFactory
      */
     public static function fromRequest(Request $request): VersionImportDTO
     {
-        $files = collect($request->file('files'))->map(fn ($file) => new FileDTO(
+        $files = collect($request->file('files'))->map(fn (UploadedFile $file) => new FileDTO(
             content: $file->getContent(),
             fileName: $file->getClientOriginalName(),
             extension: $file->getClientOriginalExtension(),
@@ -28,7 +31,7 @@ class VersionImportDTOFactory
             versionAbbreviation: $request->input('abbreviation'),
             versionName: $request->input('name'),
             language: $request->input('language'),
-            copyright: $request->input('copyright', ''),
+            copyright: $request->input('copyright'),
             textSource: $textSource,
             externalVersionId: $request->input('external_version_id'),
             cacheTtl: $textSource !== VersionTextSourceEnum::DATABASE

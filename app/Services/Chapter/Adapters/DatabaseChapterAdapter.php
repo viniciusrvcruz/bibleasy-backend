@@ -1,9 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Chapter\Adapters;
 
 use App\Enums\BookAbbreviationEnum;
 use App\Models\Chapter;
+use App\Models\Verse;
+use App\Models\VerseReference;
 use App\Models\Version;
 use App\Services\Chapter\DTOs\ChapterResponseDTO;
 use App\Services\Chapter\DTOs\VerseReferenceResponseDTO;
@@ -31,9 +35,9 @@ class DatabaseChapterAdapter extends AbstractCachedChapterAdapter
             ->with(['verses.references', 'book'])
             ->firstOrFail();
 
-        $verses = $chapter->verses->map(function ($verse) {
+        $verses = $chapter->verses->map(function (Verse $verse) {
             $references = $verse->references->map(
-                fn ($ref) => ['slug' => $ref->slug, 'text' => $ref->text]
+                fn (VerseReference $ref) => ['slug' => $ref->slug, 'text' => $ref->text]
             )->values()->all();
 
             return [
@@ -58,7 +62,7 @@ class DatabaseChapterAdapter extends AbstractCachedChapterAdapter
         BookAbbreviationEnum $abbreviation,
         int $number
     ): ChapterResponseDTO {
-        $verses = collect($raw['verses'] ?? [])->map(function ($v) {
+        $verses = collect($raw['verses'] ?? [])->map(function (array $v) {
             $references = collect($v['references'] ?? [])->map(
                 fn (array $ref) => new VerseReferenceResponseDTO(slug: $ref['slug'], text: $ref['text'])
             );

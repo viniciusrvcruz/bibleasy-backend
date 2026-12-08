@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\BookAbbreviationEnum;
 use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\Adapters\UsfmAdapter;
 use App\Services\Version\DTOs\FileDTO;
-use App\Services\Version\DTOs\VersionDTO;
 
 describe('UsfmAdapter', function () {
     it('adapts valid USFM file successfully', function () {
@@ -26,8 +27,7 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        expect($result)->toBeInstanceOf(VersionDTO::class)
-            ->and($result->books)->toHaveCount(1)
+        expect($result->books)->toHaveCount(1)
             ->and($result->books->first()->name)->toBe('Mateus')
             ->and($result->books->first()->abbreviation)->toBe(BookAbbreviationEnum::MAT)
             ->and($result->books->first()->chapters)->toHaveCount(1)

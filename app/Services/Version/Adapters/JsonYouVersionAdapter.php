@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Version\Adapters;
 
 use App\Enums\BookAbbreviationEnum;
@@ -41,7 +43,7 @@ class JsonYouVersionAdapter implements VersionAdapterInterface
             throw new VersionImportException('missing_books', "JSON must contain a 'books' array");
         }
 
-        $books = collect($booksData)->map(function ($book, $index) {
+        $books = collect($booksData)->map(function (array $book, int $index) {
             return $this->parseBook($book, $index);
         });
 
@@ -68,7 +70,7 @@ class JsonYouVersionAdapter implements VersionAdapterInterface
 
         $abbreviation = $this->resolveBookAbbreviation($bookId, $index);
 
-        $chapters = collect($bookChapters)->map(fn ($chapter, $chapterIndex) => $this->parseChapter($chapter, $chapterIndex, $bookTitle)
+        $chapters = collect($bookChapters)->map(fn (array $chapter, int $chapterIndex) => $this->parseChapter($chapter, $chapterIndex, $bookTitle)
         );
 
         return new BookDTO($bookTitle, $abbreviation, $chapters);
@@ -107,7 +109,7 @@ class JsonYouVersionAdapter implements VersionAdapterInterface
             );
         }
 
-        $verses = collect($chapterVerses)->map(fn ($verse, $verseIndex) => $this->parseVerse($verse, $verseIndex, (int) $chapterId, $bookTitle)
+        $verses = collect($chapterVerses)->map(fn (array $verse, int $verseIndex) => $this->parseVerse($verse, $verseIndex, (int) $chapterId, $bookTitle)
         );
 
         return new ChapterDTO((int) $chapterId, $verses);
