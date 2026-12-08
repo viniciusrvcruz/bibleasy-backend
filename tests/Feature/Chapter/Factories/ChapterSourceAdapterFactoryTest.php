@@ -7,7 +7,6 @@ use App\Models\Version;
 use App\Services\Chapter\Adapters\ApiBibleChapterAdapter;
 use App\Services\Chapter\Adapters\DatabaseChapterAdapter;
 use App\Services\Chapter\Factories\ChapterSourceAdapterFactory;
-use App\Services\Chapter\Interfaces\ChapterSourceAdapterInterface;
 
 describe('ChapterSourceAdapterFactory', function () {
     it('returns DatabaseChapterAdapter when text_source is DATABASE', function () {
@@ -15,8 +14,7 @@ describe('ChapterSourceAdapterFactory', function () {
 
         $adapter = ChapterSourceAdapterFactory::make($version);
 
-        expect($adapter)->toBeInstanceOf(ChapterSourceAdapterInterface::class)
-            ->and($adapter)->toBeInstanceOf(DatabaseChapterAdapter::class);
+        expect($adapter)->toBeInstanceOf(DatabaseChapterAdapter::class);
     });
 
     it('returns ApiBibleChapterAdapter when text_source is API_BIBLE', function () {
@@ -24,7 +22,6 @@ describe('ChapterSourceAdapterFactory', function () {
 
         $adapter = ChapterSourceAdapterFactory::make($version);
 
-        expect($adapter)->toBeInstanceOf(ChapterSourceAdapterInterface::class)
-            ->and($adapter)->toBeInstanceOf(ApiBibleChapterAdapter::class);
+        expect($adapter)->toBeInstanceOf(ApiBibleChapterAdapter::class);
     });
 });

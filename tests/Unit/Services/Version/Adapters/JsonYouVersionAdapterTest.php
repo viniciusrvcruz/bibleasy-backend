@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\Adapters\JsonYouVersionAdapter;
 use App\Services\Version\DTOs\FileDTO;
-use App\Services\Version\DTOs\VersionDTO;
 
 describe('JsonYouVersionAdapter', function () {
     beforeEach(function () {
@@ -42,8 +41,7 @@ describe('JsonYouVersionAdapter', function () {
 
         $result = $this->adapter->adapt($files);
 
-        expect($result)->toBeInstanceOf(VersionDTO::class)
-            ->and($result->books)->toHaveCount(1)
+        expect($result->books)->toHaveCount(1)
             ->and($result->books[0]->name)->toBe('Gênesis')
             ->and($result->books[0]->abbreviation->value)->toBe('gen')
             ->and($result->books[0]->chapters)->toHaveCount(1)
@@ -74,8 +72,7 @@ describe('JsonYouVersionAdapter', function () {
 
         $result = $this->adapter->adapt($files);
 
-        expect($result)->toBeInstanceOf(VersionDTO::class)
-            ->and($result->books[0]->abbreviation->value)->toBe('exo');
+        expect($result->books[0]->abbreviation->value)->toBe('exo');
     });
 
     it('throws exception for empty files array', function () {

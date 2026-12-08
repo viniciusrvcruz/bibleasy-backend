@@ -9,7 +9,6 @@ use App\Models\Book;
 use App\Models\Chapter;
 use App\Models\Version;
 use App\Services\Chapter\Adapters\ApiBibleChapterAdapter;
-use App\Services\Chapter\DTOs\ChapterResponseDTO;
 use Illuminate\Support\Facades\Http;
 
 describe('ApiBibleChapterAdapter', function () {
@@ -101,8 +100,7 @@ describe('ApiBibleChapterAdapter', function () {
         $adapter = app(ApiBibleChapterAdapter::class);
         $dto = $adapter->getChapter($version, BookAbbreviationEnum::PSA, 119);
 
-        expect($dto)->toBeInstanceOf(ChapterResponseDTO::class)
-            ->and($dto->number)->toBe(119)
+        expect($dto->number)->toBe(119)
             ->and($dto->bookName)->toBe('Salmos')
             ->and($dto->verses)->toHaveCount(1)
             ->and($dto->verses->first()->text)->toBe("Verse text\n");

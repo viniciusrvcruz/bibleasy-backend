@@ -21,7 +21,7 @@ describe('Admin Social Authentication', function () {
 
             $response->assertStatus(302);
 
-            $redirectUrl = $response->getTargetUrl();
+            $redirectUrl = (string) $response->headers->get('Location');
             $parsedQuery = [];
             parse_str(parse_url($redirectUrl)['query'] ?? '', $parsedQuery);
 

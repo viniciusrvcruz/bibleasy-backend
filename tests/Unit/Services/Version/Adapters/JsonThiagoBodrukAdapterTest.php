@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Exceptions\Version\VersionImportException;
 use App\Services\Version\Adapters\JsonThiagoBodrukAdapter;
 use App\Services\Version\DTOs\FileDTO;
-use App\Services\Version\DTOs\VersionDTO;
 
 describe('JsonThiagoBodrukAdapter', function () {
     beforeEach(function () {
@@ -27,8 +26,7 @@ describe('JsonThiagoBodrukAdapter', function () {
 
         $result = $this->adapter->adapt($files);
 
-        expect($result)->toBeInstanceOf(VersionDTO::class)
-            ->and($result->books)->toHaveCount(1)
+        expect($result->books)->toHaveCount(1)
             ->and($result->books[0]->chapters)->toHaveCount(1)
             ->and($result->books[0]->chapters[0]->verses)->toHaveCount(2)
             ->and($result->books[0]->chapters[0]->verses[0]->number)->toBe(1)
@@ -51,7 +49,8 @@ describe('JsonThiagoBodrukAdapter', function () {
 
         $result = $this->adapter->adapt($files);
 
-        expect($result)->toBeInstanceOf(VersionDTO::class);
+        expect($result->books)->toHaveCount(1)
+            ->and($result->books[0]->name)->toBe('Gênesis');
     });
 
     it('throws exception for empty files array', function () {

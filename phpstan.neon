@@ -1,5 +1,6 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    - vendor/pestphp/pest-plugin-phpstan/extension.neon
 
 parameters:
     paths:
@@ -8,9 +9,16 @@ parameters:
         - config/
         - database/
         - routes/
+        - tests/
 
     level: 5
 
     # Validators deliberately re-check DTO types at runtime because adapters build
     # collections from untrusted input; don't treat PHPDoc generics as guarantees.
     treatPhpDocTypesAsCertain: false
+
+    ignoreErrors:
+        # Pest matches the exception by the closure's parameter type; the stub only accepts Throwable.
+        -
+            message: '#^Parameter \#1 \$exception of method Pest\\Mixins\\Expectation<.+>::toThrow\(\) expects#'
+            path: tests/*
