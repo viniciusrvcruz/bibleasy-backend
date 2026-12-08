@@ -63,6 +63,15 @@
         "analyse": [
             "phpstan analyse --memory-limit=1G"
         ],
+        "type-coverage": [
+            "pest --type-coverage --min=100"
+        ],
+        "check": [
+            "@lint",
+            "@analyse",
+            "@type-coverage",
+            "@test"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
