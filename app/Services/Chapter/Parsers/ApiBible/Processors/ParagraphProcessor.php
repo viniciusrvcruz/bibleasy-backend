@@ -13,15 +13,15 @@ use App\Services\Version\Adapters\Usfm\UsfmMarkers;
 
 class ParagraphProcessor
 {
-    private const CHAPTER_LABEL_STYLE = 'cl';
+    private const string CHAPTER_LABEL_STYLE = 'cl';
 
-    private const BLANK_PARAGRAPH_STYLE = 'b';
+    private const string BLANK_PARAGRAPH_STYLE = 'b';
 
-    private const SECTION_TITLE_STYLES = ['d', 's', 's1', 's2', 's3', 'qa', 'ms', 'ms1', 'ms2', 'ms3'];
+    private const array SECTION_TITLE_STYLES = ['d', 's', 's1', 's2', 's3', 'qa', 'ms', 'ms1', 'ms2', 'ms3'];
 
-    private const SPEAKER_TITLE_STYLES = ['sp'];
+    private const array SPEAKER_TITLE_STYLES = ['sp'];
 
-    private const REFERENCE_TITLE_STYLES = ['r', 'mr'];
+    private const array REFERENCE_TITLE_STYLES = ['r', 'mr'];
 
     public function __construct(
         private readonly TitleBuffer $titleBuffer,

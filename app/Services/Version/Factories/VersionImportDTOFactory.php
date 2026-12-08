@@ -8,6 +8,7 @@ use App\Enums\VersionTextSourceEnum;
 use App\Services\Version\DTOs\FileDTO;
 use App\Services\Version\DTOs\VersionImportDTO;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 
 class VersionImportDTOFactory
 {
@@ -16,7 +17,7 @@ class VersionImportDTOFactory
      */
     public static function fromRequest(Request $request): VersionImportDTO
     {
-        $files = collect($request->file('files'))->map(fn ($file) => new FileDTO(
+        $files = collect($request->file('files'))->map(fn (UploadedFile $file) => new FileDTO(
             content: $file->getContent(),
             fileName: $file->getClientOriginalName(),
             extension: $file->getClientOriginalExtension(),

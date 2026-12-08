@@ -37,7 +37,7 @@ class JsonThiagoBodrukAdapter implements VersionAdapterInterface
             throw new VersionImportException('invalid_format', 'Invalid JSON format');
         }
 
-        $books = collect($data)->map(function ($book, $bookIndex) {
+        $books = collect($data)->map(function (mixed $book, int|string $bookIndex) {
             $bookName = $book['name'] ?? null;
             $bookChapters = $book['chapters'] ?? null;
 
@@ -65,7 +65,7 @@ class JsonThiagoBodrukAdapter implements VersionAdapterInterface
     {
         $abbreviation = BookAbbreviationEnum::cases()[$index];
 
-        $chapters = collect($bookChapters)->map(function ($verses, $chapterIndex) use ($bookName) {
+        $chapters = collect($bookChapters)->map(function (mixed $verses, int|string $chapterIndex) use ($bookName) {
             if (! is_array($verses)) {
                 throw new VersionImportException(
                     'invalid_chapter_format',
@@ -81,7 +81,7 @@ class JsonThiagoBodrukAdapter implements VersionAdapterInterface
 
     private function parseChapter(array $verses, int $chapterIndex, string $bookName): ChapterDTO
     {
-        $verses = collect($verses)->map(function ($text, $verseIndex) use ($chapterIndex, $bookName) {
+        $verses = collect($verses)->map(function (mixed $text, int|string $verseIndex) use ($chapterIndex, $bookName) {
             if (! is_string($text)) {
                 throw new VersionImportException(
                     'invalid_verse_format',

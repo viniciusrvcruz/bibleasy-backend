@@ -99,7 +99,7 @@ class UsfmLineParser
 
         // Check each paragraph marker (sorted by length descending to match longer markers first)
         $sortedMarkers = UsfmMarkers::PARAGRAPH_BREAK_MARKERS;
-        usort($sortedMarkers, fn ($a, $b) => strlen($b) <=> strlen($a));
+        usort($sortedMarkers, fn (string $a, string $b) => strlen($b) <=> strlen($a));
 
         foreach ($sortedMarkers as $marker) {
             $markerPattern = '\\'.$marker;

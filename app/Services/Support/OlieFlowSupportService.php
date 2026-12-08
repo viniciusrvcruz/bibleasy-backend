@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 
 class OlieFlowSupportService implements SupportServiceInterface
 {
-    private const CONFIG_PREFIX = 'services.olie_flow.';
+    private const string CONFIG_PREFIX = 'services.olie_flow.';
 
     private string $baseUrl;
 

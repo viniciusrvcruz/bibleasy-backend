@@ -6,12 +6,13 @@ namespace App\Services\Admin;
 
 use App\Enums\Auth\AdminAuthProvider;
 use App\Models\Admin;
+use Illuminate\Http\RedirectResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\AbstractProvider;
 
 class AdminSocialAuthService
 {
-    public function redirect(AdminAuthProvider $provider)
+    public function redirect(AdminAuthProvider $provider): RedirectResponse
     {
         $redirectUrl = route('admin.auth.callback', ['provider' => $provider->value]);
 

@@ -68,7 +68,7 @@ class UsfmReferenceProcessor
         // Pattern to match note markers: \noteType + \refMarker REF \textMarker TEXT \noteType*
         $pattern = $this->buildNoteMarkerPattern($noteType, $refMarker, $textMarker);
 
-        return preg_replace_callback($pattern, function ($match) use (&$references, &$index) {
+        return preg_replace_callback($pattern, function (array $match) use (&$references, &$index) {
             $referenceText = $this->extractAndCleanReferenceText($match[2] ?? '');
 
             if (empty($referenceText)) {
@@ -92,7 +92,7 @@ class UsfmReferenceProcessor
         $index = $startIndex;
         $pattern = '/\\\\rq\s+(.*?)\\\\rq\*/s';
 
-        return preg_replace_callback($pattern, function ($match) use (&$references, &$index) {
+        return preg_replace_callback($pattern, function (array $match) use (&$references, &$index) {
             $referenceText = $this->extractAndCleanReferenceText($match[1]);
 
             if (empty($referenceText)) {

@@ -18,11 +18,11 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ChapterRateLimit
 {
-    public const MAX_ATTEMPTS_PER_MINUTE = 60;
+    public const int MAX_ATTEMPTS_PER_MINUTE = 60;
 
-    public const BLOCK_DURATION_SECONDS = 3600; // 1 hour
+    public const int BLOCK_DURATION_SECONDS = 3600; // 1 hour
 
-    public const API_KEY_HEADER = 'X-Api-Key';
+    public const string API_KEY_HEADER = 'X-Api-Key';
 
     /**
      * Check if the request should bypass rate limiting (X-App-Key header must match config key).

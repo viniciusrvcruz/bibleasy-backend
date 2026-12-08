@@ -11,7 +11,7 @@ use App\Models\Version;
 
 class ChapterController extends Controller
 {
-    public function show(Version $version, BookAbbreviationEnum $abbreviation, int $number)
+    public function show(Version $version, BookAbbreviationEnum $abbreviation, int $number): ChapterResponseResource
     {
         $chapter = app(GetChapterAction::class)->execute(
             number: $number,

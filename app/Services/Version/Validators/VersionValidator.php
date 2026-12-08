@@ -121,7 +121,7 @@ class VersionValidator
 
         // Remove all valid slug placeholders ({{slug}}) from the text
         // First, collect all valid slugs from references
-        $validSlugs = $verse->references->map(fn ($ref) => $ref->slug)->toArray();
+        $validSlugs = $verse->references->map(fn (mixed $ref) => $ref->slug)->toArray();
 
         // Remove all valid placeholders
         $textWithoutPlaceholders = $text;

@@ -15,15 +15,15 @@ use App\Services\Chapter\Parsers\ApiBible\WarningCollector;
 
 class ItemProcessor
 {
-    private const NOTE_STYLES = ['f', 'fe', 'x', 'ef', 'ex'];
+    private const array NOTE_STYLES = ['f', 'fe', 'x', 'ef', 'ex'];
 
-    private const NOTE_CONTENT_STYLES = ['ft', 'fqa', 'xt', 'fr', 'fq', 'fv'];
+    private const array NOTE_CONTENT_STYLES = ['ft', 'fqa', 'xt', 'fr', 'fq', 'fv'];
 
-    private const PLACEHOLDER_FORMAT = '{{%s}}';
+    private const string PLACEHOLDER_FORMAT = '{{%s}}';
 
-    private const TITLE_PLACEHOLDER_FORMAT = '[[%s]]';
+    private const string TITLE_PLACEHOLDER_FORMAT = '[[%s]]';
 
-    private const LOG_TRUNCATE_LENGTH = 50;
+    private const int LOG_TRUNCATE_LENGTH = 50;
 
     private ?int $currentVerseNumber = null;
 
