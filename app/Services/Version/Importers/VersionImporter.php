@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Version\Importers;
 
 use App\Enums\BookAbbreviationEnum;
@@ -8,6 +10,8 @@ use App\Models\Chapter;
 use App\Models\Verse;
 use App\Models\VerseReference;
 use App\Services\Version\DTOs\BookDTO;
+use App\Services\Version\DTOs\ChapterDTO;
+use App\Services\Version\DTOs\VerseDTO;
 use App\Services\Version\DTOs\VersionDTO;
 use Illuminate\Support\Collection;
 
@@ -31,7 +35,7 @@ class VersionImporter
                     'book_id' => $book->id,
                 ]);
 
-                $verses = $chapterDTO->verses->map(fn ($verseDTO) => [
+                $verses = $chapterDTO->verses->map(fn (VerseDTO $verseDTO) => [
                     'chapter_id' => $chapter->id,
                     'number' => $verseDTO->number,
                     'text' => $verseDTO->text,
@@ -50,7 +54,7 @@ class VersionImporter
     /**
      * Import references for verses in a chapter
      */
-    private function importReferences($chapterDTO, int $chapterId): void
+    private function importReferences(ChapterDTO $chapterDTO, int $chapterId): void
     {
         // Get all verses for this chapter ordered by number
         $verses = Verse::where('chapter_id', $chapterId)
@@ -59,7 +63,7 @@ class VersionImporter
             ->keyBy('number');
 
         // Filter verses that have references
-        $versesWithReferences = $chapterDTO->verses->filter(fn ($verseDTO) => $verses->has($verseDTO->number) && $verseDTO->references->isNotEmpty()
+        $versesWithReferences = $chapterDTO->verses->filter(fn (VerseDTO $verseDTO) => $verses->has($verseDTO->number) && $verseDTO->references->isNotEmpty()
         );
 
         if ($versesWithReferences->isEmpty()) {

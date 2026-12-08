@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Version\Adapters;
 
 use App\Enums\BookAbbreviationEnum;
@@ -30,7 +32,7 @@ class UsfmAdapter implements VersionAdapterInterface
             throw new VersionImportException('no_files', 'No files provided');
         }
 
-        $books = collect($files)->map(function ($file) {
+        $books = collect($files)->map(function (FileDTO $file) {
             $this->validateFile($file);
 
             $bookAbbreviation = $this->getBookAbbreviation($file->content, $file->fileName);

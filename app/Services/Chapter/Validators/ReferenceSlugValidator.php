@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Chapter\Validators;
 
 use App\Enums\VerseTitlePositionEnum;
 use App\Services\Chapter\DTOs\VerseResponseDTO;
+use App\Services\Chapter\DTOs\VerseTitleDTO;
 use Illuminate\Support\Collection;
 
 /**
@@ -12,7 +15,7 @@ use Illuminate\Support\Collection;
  */
 class ReferenceSlugValidator
 {
-    private const LOG_TRUNCATE_LENGTH = 50;
+    private const int LOG_TRUNCATE_LENGTH = 50;
 
     /**
      * Returns warnings for references/titles whose slug is not found in the verse text.
@@ -27,7 +30,7 @@ class ReferenceSlugValidator
 
         foreach ($verses as $verse) {
             $verseText = $verse->text;
-            $titleTexts = $verse->titles->map(fn ($t) => $t->text)->implode(' ');
+            $titleTexts = $verse->titles->map(fn (VerseTitleDTO $t) => $t->text)->implode(' ');
             $combinedText = $verseText.' '.$titleTexts;
 
             foreach ($verse->references as $reference) {

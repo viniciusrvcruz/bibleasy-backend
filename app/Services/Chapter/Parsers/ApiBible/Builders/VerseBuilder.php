@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Chapter\Parsers\ApiBible\Builders;
 
 use App\Services\Chapter\DTOs\VerseReferenceResponseDTO;

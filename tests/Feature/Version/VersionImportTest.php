@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\VersionLanguageEnum;
 use App\Enums\VersionTextSourceEnum;
 use Illuminate\Http\UploadedFile;
@@ -71,6 +73,25 @@ describe('Version Import', function () {
             'abbreviation' => 'Test Version',
             'language' => VersionLanguageEnum::ENGLISH->value,
         ]);
+    });
+
+    it('imports a version without copyright', function () {
+        $this->actAsAdmin();
+
+        $file = UploadedFile::fake()->createWithContent('bible.json', ($this->validBibleData)());
+
+        $response = $this->postJson('/api/admin/versions', [
+            'files' => [$file],
+            'adapter' => 'json_thiago_bodruk',
+            'abbreviation' => 'NOCOPY',
+            'name' => 'Version Without Copyright',
+            'language' => VersionLanguageEnum::ENGLISH->value,
+            'copyright' => '',
+            'text_source' => VersionTextSourceEnum::DATABASE->value,
+        ]);
+
+        $response->assertStatus(201);
+        $this->assertDatabaseHas('versions', ['abbreviation' => 'NOCOPY']);
     });
 
     it('requires authentication', function () {

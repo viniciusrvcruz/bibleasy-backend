@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Exceptions;
 
 use Exception;
+use Illuminate\Http\JsonResponse;
 
 abstract class CustomException extends Exception
 {
@@ -21,7 +24,7 @@ abstract class CustomException extends Exception
         return $this->errorType;
     }
 
-    public function render()
+    public function render(): JsonResponse
     {
         return response()->json([
             'error' => $this->getErrorType(),
