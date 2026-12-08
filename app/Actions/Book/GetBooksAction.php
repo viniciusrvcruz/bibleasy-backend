@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Book;
 
 use App\Models\Version;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 
 class GetBooksAction
@@ -22,7 +25,7 @@ class GetBooksAction
         return Cache::remember($cacheKey, $ttl, function () use ($version) {
             return $version->books()
                 ->with([
-                    'chapters' => function ($query) {
+                    'chapters' => function (HasMany $query) {
                         $query->withCount('verses')
                             ->orderBy('number');
                     },

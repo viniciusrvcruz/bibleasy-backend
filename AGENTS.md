@@ -112,8 +112,12 @@ When adding endpoints, **mirror existing naming**, nesting, and middleware choic
 
 ## Code style and quality (non-negotiables)
 
-- **PSR-12**; run **`./vendor/bin/pint`** before submitting (CI runs `pint --test`).
-- **Static analysis**: run **`composer analyse`** (Larastan, config in `phpstan.neon`); CI fails on any error. Type Eloquent relations with generics (`@return HasMany<Verse, $this>`) and add `@mixin` to API Resources so analysis can follow them.
+- **Run `composer check` before submitting** — it runs what CI runs (audit, Pint, Larastan, type coverage, tests). CI additionally checks migrations roll back cleanly and lints workflows, the Dockerfile and shell scripts. CI fails on any error, and deploys happen only after CI passes on `main`.
+- **PSR-12 + `declare(strict_types=1)`** in every PHP file; `./vendor/bin/pint` fixes both.
+- **Static analysis**: Larastan covers `app/`, `database/`, `routes/` and `tests/` (config in `phpstan.neon`). Type Eloquent relations with generics (`@return HasMany<Verse, $this>`), models with `@use HasFactory<XFactory>`, and add `@mixin` to API Resources so analysis can follow them.
+- **100% type coverage**: every parameter, return, property and class constant is typed. For raw external input (decoded JSON, untyped arrays) use `mixed` and validate, instead of a narrow type that turns bad input into a `TypeError`.
+- **Architecture tests** in `tests/Arch/` encode the conventions in this file. When one fails, follow the convention; only add an `->ignoring()` with a comment explaining why.
+- **DTOs are `readonly class`es.**
 - **All code comments in English** — inline (`//`), block (`/* */`), and PHPDoc/docblocks on PHP files, tests, config snippets in repo, etc. User-facing API messages may stay as product dictates.
 - **SOLID**, descriptive names, prefer **dependency injection** and small classes over duplication.
 - Prefer **Eloquent** and query builder over raw SQL unless there is a measured need.
@@ -125,8 +129,11 @@ When adding endpoints, **mirror existing naming**, nesting, and middleware choic
 
 - Framework: **Pest** (`pestphp/pest`, `pest-plugin-laravel`).
 - Feature tests extend **`Tests\TestCase`** via `tests/Pest.php` configuration.
+- Tests run on **PostgreSQL** in a dedicated `bible_testing` database (forced in `phpunit.xml`); never point tests at `bible_db`. Every migration needs a working `down()`.
 - Organize tests by domain: `tests/Feature/Chapter`, `Version`, `Support`, `Admin`, … and `tests/Unit` for parsers, adapters, validators, etc.
 - Use factories and seed data patterns already present in `database/factories` and seeders.
+- The suite is strict: risky (no assertions), skipped, incomplete tests and warnings/deprecations fail the run. Never `->skip()` a failing test to get green; fix it.
+- Assert behaviour, not types the language already guarantees (no `toBeInstanceOf` on a natively typed return).
 
 ---
 

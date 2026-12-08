@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\BookAbbreviationEnum;
 use App\Models\Book;
 use App\Models\Chapter;
@@ -35,6 +37,18 @@ describe('Chapter Rate Limit', function () {
             $response = $this->getJson($url);
             $response->assertStatus(200);
         }
+    });
+
+    it('does not bypass rate limiting when no api key is configured', function () {
+        Config::set('app.api_key', null);
+        $url = "/api/versions/{$this->version->id}/books/gen/chapters/1";
+
+        for ($i = 0; $i < 60; $i++) {
+            $this->getJson($url, [ChapterRateLimit::API_KEY_HEADER => 'any-key']);
+        }
+
+        $this->getJson($url, [ChapterRateLimit::API_KEY_HEADER => 'any-key'])
+            ->assertStatus(429);
     });
 
     it('returns 429 on the 61st request', function () {

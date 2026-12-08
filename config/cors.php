@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -19,7 +21,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => explode(',', env('FRONTEND_URL')),
+    'allowed_origins' => explode(',', env('FRONTEND_URL', '')),
 
     'allowed_origins_patterns' => [],
 

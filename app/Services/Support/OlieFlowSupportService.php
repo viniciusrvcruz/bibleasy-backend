@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Support;
 
 use App\Exceptions\Support\SupportException;
@@ -12,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 
 class OlieFlowSupportService implements SupportServiceInterface
 {
-    private const CONFIG_PREFIX = 'services.olie_flow.';
+    private const string CONFIG_PREFIX = 'services.olie_flow.';
 
     private string $baseUrl;
 
