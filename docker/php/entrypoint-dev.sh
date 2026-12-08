@@ -1,3 +1,4 @@
+#!/bin/sh
 # Ensure .env exists
 if [ ! -f .env ]; then
   echo "Copying .env.example to .env..."

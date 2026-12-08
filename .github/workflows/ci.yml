@@ -32,7 +32,7 @@ jobs:
 
       - name: Get Composer cache directory
         id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer dependencies
         uses: actions/cache@v4
@@ -55,6 +55,30 @@ jobs:
 
       - name: Check type coverage
         run: ./vendor/bin/pest --type-coverage --min=100
+
+  infrastructure:
+    name: Workflows, Docker & secrets
+    runs-on: ubuntu-latest
+
+    # Pinned linter images keep results reproducible; Dependabot doesn't track them,
+    # so bump these tags deliberately.
+    steps:
+      - name: Checkout code (full history for the secret scan)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Lint GitHub workflows (actionlint)
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12 -color
+
+      - name: Lint Dockerfile (hadolint)
+        run: docker run --rm -i hadolint/hadolint:v2.16.1-alpine hadolint --failure-threshold warning - < docker/php/Dockerfile
+
+      - name: Lint shell scripts (shellcheck)
+        run: docker run --rm -v "$PWD:/mnt:ro" koalaman/shellcheck:v0.12.0 docker/php/entrypoint-dev.sh
+
+      - name: Scan git history for secrets (gitleaks)
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
 
   tests:
     runs-on: ubuntu-latest
@@ -97,7 +121,7 @@ jobs:
 
       - name: Get Composer cache directory
         id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer dependencies
         uses: actions/cache@v4
