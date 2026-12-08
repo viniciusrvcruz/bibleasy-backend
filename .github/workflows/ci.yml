@@ -46,6 +46,31 @@ jobs:
   tests:
     runs-on: ubuntu-latest
 
+    # Same engine and version as production (docker-compose.yml).
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: bible_testing
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U user -d bible_testing"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Real environment variables take precedence over the copied .env.example.
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: bible_testing
+      DB_USERNAME: user
+      DB_PASSWORD: password
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -54,7 +79,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pgsql, pdo_pgsql
           coverage: none
 
       - name: Get Composer cache directory
@@ -78,3 +103,9 @@ jobs:
 
       - name: Run tests (unit, feature and architecture)
         run: ./vendor/bin/pest --ci
+
+      - name: Check migrations roll back and re-apply cleanly
+        run: |
+          php artisan migrate:fresh --force
+          php artisan migrate:reset --force
+          php artisan migrate --force
