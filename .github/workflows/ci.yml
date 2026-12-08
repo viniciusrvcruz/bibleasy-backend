@@ -44,6 +44,9 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-progress --prefer-dist --optimize-autoloader
 
+      - name: Check dependencies for known vulnerabilities
+        run: composer audit --locked
+
       - name: Check code style (Pint)
         run: ./vendor/bin/pint --test
 
