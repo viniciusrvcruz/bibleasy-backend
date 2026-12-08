@@ -112,7 +112,7 @@ When adding endpoints, **mirror existing naming**, nesting, and middleware choic
 
 ## Code style and quality (non-negotiables)
 
-- **Run `composer check` before submitting** — it runs exactly what CI runs (Pint, Larastan, type coverage, tests). CI fails on any error.
+- **Run `composer check` before submitting** — it runs what CI runs (audit, Pint, Larastan, type coverage, tests). CI additionally checks migrations roll back cleanly and lints workflows, the Dockerfile and shell scripts. CI fails on any error, and deploys happen only after CI passes on `main`.
 - **PSR-12 + `declare(strict_types=1)`** in every PHP file; `./vendor/bin/pint` fixes both.
 - **Static analysis**: Larastan covers `app/`, `database/`, `routes/` and `tests/` (config in `phpstan.neon`). Type Eloquent relations with generics (`@return HasMany<Verse, $this>`), models with `@use HasFactory<XFactory>`, and add `@mixin` to API Resources so analysis can follow them.
 - **100% type coverage**: every parameter, return, property and class constant is typed. For raw external input (decoded JSON, untyped arrays) use `mixed` and validate, instead of a narrow type that turns bad input into a `TypeError`.
@@ -129,6 +129,7 @@ When adding endpoints, **mirror existing naming**, nesting, and middleware choic
 
 - Framework: **Pest** (`pestphp/pest`, `pest-plugin-laravel`).
 - Feature tests extend **`Tests\TestCase`** via `tests/Pest.php` configuration.
+- Tests run on **PostgreSQL** in a dedicated `bible_testing` database (forced in `phpunit.xml`); never point tests at `bible_db`. Every migration needs a working `down()`.
 - Organize tests by domain: `tests/Feature/Chapter`, `Version`, `Support`, `Admin`, … and `tests/Unit` for parsers, adapters, validators, etc.
 - Use factories and seed data patterns already present in `database/factories` and seeders.
 - The suite is strict: risky (no assertions), skipped, incomplete tests and warnings/deprecations fail the run. Never `->skip()` a failing test to get green; fix it.

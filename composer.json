@@ -61,6 +61,7 @@
             "pest --type-coverage --min=100"
         ],
         "check": [
+            "@composer audit --locked",
             "@lint",
             "@analyse",
             "@type-coverage",
