@@ -27,10 +27,3 @@ docker-compose.yml
 docker/php/Dockerfile
 README.md
 *.md
-
-/node_modules
-package.json
-package-lock.json
-vite.config.js
-/resources/css
-/resources/js

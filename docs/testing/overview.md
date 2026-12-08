@@ -2,6 +2,17 @@
 
 Stack: **Pest** + plugin Laravel. Feature tests usam `Tests\TestCase` com `RefreshDatabase` (ver `tests/Pest.php`).
 
+## Banco de testes
+
+Os testes rodam em **PostgreSQL**, como em produção, num banco próprio: **`bible_testing`**. O `phpunit.xml` força esse nome (`force="true"`), então o `RefreshDatabase` nunca toca no `bible_db` de desenvolvimento.
+
+- **Volume novo:** o `docker-compose.yml` cria o `bible_testing` automaticamente (`docker/postgres/init/`).
+- **Volume já existente** (scripts de init só rodam na primeira inicialização): crie uma vez com
+
+```bash
+docker compose exec bible_postgresql psql -U user -d postgres -c "CREATE DATABASE bible_testing"
+```
+
 ```bash
 docker compose exec bible_api php artisan test
 docker compose exec bible_api composer check   # everything CI runs
@@ -45,10 +56,23 @@ docker compose exec bible_api composer check
 
 | Checagem | Comando | O que garante |
 |----------|---------|---------------|
+| Vulnerabilidades | `composer audit --locked` | Nenhuma dependência com falha de segurança conhecida |
 | Estilo | `composer lint` (Pint) | Formatação Laravel + `declare(strict_types=1)` em todo arquivo |
 | Análise estática | `composer analyse` (Larastan) | Tipos e chamadas válidas em `app/`, `database/`, `routes/` **e `tests/`** |
 | Cobertura de tipos | `composer type-coverage` | 100% de parâmetros, retornos, propriedades e constantes tipados |
-| Testes | `./vendor/bin/pest --ci` | Unit, Feature e **Arch** |
+| Testes | `./vendor/bin/pest --ci` | Unit, Feature e **Arch**, em PostgreSQL 18 |
+| Migrations | `migrate:fresh` → `migrate:reset` → `migrate` | Todo `down()` desfaz o `up()` e as migrations reaplicam do zero |
+| Infraestrutura | actionlint, hadolint, shellcheck, gitleaks | Workflows, Dockerfile e scripts válidos; nenhum segredo no histórico do git |
+
+As duas últimas linhas rodam só no CI (precisam de banco limpo e de Docker).
+
+### Deploy
+
+O deploy (Coolify) só dispara **depois do CI passar num push para a `main`** (`cd.yml` via `workflow_run`). O disparo manual (`workflow_dispatch`) continua disponível para emergências.
+
+### Dependências
+
+O Dependabot abre PRs semanais contra a `develop`: Composer (minor/patch agrupados num PR só; major um por PR), GitHub Actions e a imagem base do PHP. As imagens dos linters no CI são fixadas por versão e atualizadas manualmente.
 
 ### Testes de arquitetura (`tests/Arch/`)
 
