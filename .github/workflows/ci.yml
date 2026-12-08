@@ -3,9 +3,10 @@ name: CI (Continuous Integration)
 on:
   pull_request:
     branches: [main, develop]
-  # Pushes to main gate the deploy (see cd.yml); develop keeps its history green.
+  # Only main needs push runs: they gate the deploy (see cd.yml). Code reaching
+  # develop was already tested by its PR's pull_request run.
   push:
-    branches: [main, develop]
+    branches: [main]
 
 permissions:
   contents: read
