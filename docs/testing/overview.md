@@ -68,7 +68,7 @@ As duas últimas linhas rodam só no CI (precisam de banco limpo e de Docker).
 
 ### Deploy
 
-O deploy (Coolify) só dispara **depois do CI passar num push para a `main`** (`cd.yml` via `workflow_run`). O disparo manual (`workflow_dispatch`) continua disponível para emergências.
+O deploy (Coolify) só dispara **depois do CI passar num push para a `main`** (`cd.yml` via `workflow_run`). O disparo manual (`workflow_dispatch`) continua disponível para emergências. Cada deploy fica registrado no environment `production`, visível em **Deployments** na página do repositório.
 
 ### Dependências
 
