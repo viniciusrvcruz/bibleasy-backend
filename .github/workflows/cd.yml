@@ -19,6 +19,8 @@ jobs:
   deploy:
     name: Deploy on Coolify
     runs-on: ubuntu-latest
+    # Records each deploy under the repository's "Deployments" section.
+    environment: production
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
