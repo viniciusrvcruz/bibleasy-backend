@@ -11,6 +11,12 @@
             {
                 "name": "para",
                 "type": "tag",
+                "attrs": { "style": "mt" },
+                "items": [{ "text": "Livro fixture", "type": "text" }]
+            },
+            {
+                "name": "para",
+                "type": "tag",
                 "attrs": { "style": "cl" },
                 "items": [
                     {

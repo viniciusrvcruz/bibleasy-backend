@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\VerseTitlePositionEnum;
 use App\Enums\VerseTitleTypeEnum;
 use App\Services\Chapter\Parsers\ApiBibleContentParser;
+use Illuminate\Support\Facades\Log;
 
 describe('ApiBibleContentParser', function () {
     it('extracts verses with section title and reference from cl', function () {
@@ -275,6 +276,8 @@ describe('ApiBibleContentParser', function () {
     });
 
     it('parses unified api.bible fixture with all structure variants', function () {
+        $log = Log::spy();
+
         $path = dirname(__DIR__, 3).'/Fixtures/api_bible_chapter_content.json';
         $json = json_decode(file_get_contents($path), true);
         $content = $json['data']['content'];
@@ -282,11 +285,15 @@ describe('ApiBibleContentParser', function () {
         $parser = app(ApiBibleContentParser::class);
         $verses = $parser->parse($content, 'TST', '1', 'DEV');
 
+        // Every structure variant in the fixture is handled, so nothing should be reported as skipped or unknown
+        $log->shouldNotHaveReceived('warning');
+
         expect($verses)->toHaveCount(10);
 
-        // Verse 1: section title (s1) with note placeholder, reference title (r), chapter-label note (ref_prefix), text, inline footnote; titles before first verse have position start
+        // Verse 1: book main title (mt) is skipped; section title (s1) with note placeholder, reference title (r), chapter-label note (ref_prefix), text, inline footnote; titles before first verse have position start
         $v1 = $verses->get(0);
         expect($v1->number)->toBe(1)
+            ->and($v1->text)->not->toContain('Livro fixture')
             ->and($v1->titles)->toHaveCount(2)
             ->and($v1->titles->get(0)->text)->toBe('Titulo secao {{2}} fixture')
             ->and($v1->titles->get(0)->type)->toBe(VerseTitleTypeEnum::SECTION)
