@@ -17,6 +17,12 @@ class ParagraphProcessor
 
     private const string BLANK_PARAGRAPH_STYLE = 'b';
 
+    /**
+     * Book-level main title markers (e.g. "João" at the top of chapter 1).
+     * The book name is already exposed by the Book entity, so these are skipped silently.
+     */
+    private const array BOOK_TITLE_STYLES = ['mt', 'mt1', 'mt2', 'mt3', 'mt4', 'mte', 'mte1', 'mte2'];
+
     private const array SECTION_TITLE_STYLES = ['d', 's', 's1', 's2', 's3', 'qa', 'ms', 'ms1', 'ms2', 'ms3'];
 
     private const array SPEAKER_TITLE_STYLES = ['sp'];
@@ -49,6 +55,10 @@ class ParagraphProcessor
         if ($style === self::CHAPTER_LABEL_STYLE) {
             $this->processChapterLabel($items, $baseContext, $style);
 
+            return;
+        }
+
+        if (in_array($style, self::BOOK_TITLE_STYLES, true)) {
             return;
         }
 
