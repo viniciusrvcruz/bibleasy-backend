@@ -102,6 +102,24 @@ Estratégia importante para manutenção:
 
 Erros de domínio: `ChapterSourceException` (`chapter_not_found`, `external_api_error`, …).
 
+### Rastreamento de leitura (FUMS)
+
+Os termos da Api.Bible exigem que todo webapp reporte cada exibição de texto ao **FUMS** (Fair Use Management System), usando o `meta.fumsToken` que vem na resposta. O contrato da Biblica (NVI) também depende desses relatórios.
+
+- O adapter lê `meta.fumsToken` do payload bruto e preenche `ChapterResponseDTO::$tracking` (`ChapterTrackingDTO`: `provider` + `token`).
+- Como o payload bruto inteiro vai para o cache, o token é o da requisição que gerou o cache e continua sendo devolvido enquanto ele vale. A documentação da Api.Bible não trata de reaproveitar o token; o volume de leituras é distinguido pelo device id e session id que o cliente envia.
+- Sem token (ou token inválido), o capítulo é servido normalmente com `tracking: null`.
+- O backend **não** reporta ao FUMS: quem exibe o texto é o cliente, que envia o token com os ids do dispositivo e da sessão (script `fumsV3.min.js`).
+- O domínio não conhece a Api.Bible: o provedor é um valor de `ChapterTrackingProviderEnum`. Uma nova fonte com exigência parecida só adiciona um case e preenche `tracking` no próprio adapter.
+
+Resposta:
+
+```json
+"tracking": { "provider": "fums", "token": "..." }
+```
+
+Versões `database` sempre retornam `"tracking": null`.
+
 ## Rate limiting
 
 Registrado em `AppServiceProvider` via `ChapterRateLimit::register()`.
@@ -121,6 +139,7 @@ IP real: `CloudflareRealIp` lê `CF-Connecting-IP` (relevante atrás da Cloudfla
 | DTO | Conteúdo |
 |-----|----------|
 | `ChapterResponseDTO` | número do capítulo, abreviação do livro, lista de versos |
+| `ChapterTrackingDTO` | rastreamento de leitura exigido pela fonte (`provider`, `token`); `null` quando não há |
 | `VerseResponseDTO` | número, texto, `titles[]`, `references[]` |
 | `VerseReferenceResponseDTO` | `slug`, `text` |
 | `VerseTitleDTO` | títulos/seções (principalmente Api.Bible) |
