@@ -17,5 +17,6 @@ readonly class ChapterResponseDTO
         public string $bookName,
         public BookAbbreviationEnum $bookAbbreviation,
         public Collection $verses,
+        public ?ChapterTrackingDTO $tracking = null,
     ) {}
 }

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Services\Chapter\Adapters;
 
 use App\Enums\BookAbbreviationEnum;
+use App\Enums\ChapterTrackingProviderEnum;
 use App\Exceptions\Chapter\ChapterSourceException;
 use App\Models\Chapter;
 use App\Models\Version;
 use App\Services\Chapter\DTOs\ChapterResponseDTO;
+use App\Services\Chapter\DTOs\ChapterTrackingDTO;
 use App\Services\Chapter\Parsers\ApiBibleContentParser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Client\Response;
@@ -89,7 +91,27 @@ class ApiBibleChapterAdapter extends AbstractCachedChapterAdapter
             number: $number,
             bookName: $bookName,
             bookAbbreviation: $abbreviation,
-            verses: $verses
+            verses: $verses,
+            tracking: $this->extractTracking($raw)
+        );
+    }
+
+    /**
+     * Api.Bible requires every display of its content to be reported to FUMS with the
+     * token of the request that served it. The token lives in the cached raw response,
+     * so cached chapters keep reporting it.
+     */
+    private function extractTracking(array $raw): ?ChapterTrackingDTO
+    {
+        $token = $raw['meta']['fumsToken'] ?? null;
+
+        if (! is_string($token) || $token === '') {
+            return null;
+        }
+
+        return new ChapterTrackingDTO(
+            provider: ChapterTrackingProviderEnum::FUMS,
+            token: $token
         );
     }
 

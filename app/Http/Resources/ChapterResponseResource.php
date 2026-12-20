@@ -22,6 +22,10 @@ class ChapterResponseResource extends JsonResource
                 'abbreviation' => $this->bookAbbreviation->value,
             ],
             'verses' => VerseResponseResource::collection($this->verses),
+            'tracking' => $this->tracking ? [
+                'provider' => $this->tracking->provider->value,
+                'token' => $this->tracking->token,
+            ] : null,
         ];
     }
 }
