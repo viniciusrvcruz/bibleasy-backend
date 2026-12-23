@@ -98,7 +98,6 @@ class YouVersionVerseImageAdapter implements VerseImageProviderInterface
     private function imagesLanguageRange(VersionLanguageEnum $language): string
     {
         // /images doesn't fall back from a regional tag, so pt-BR would miss art tagged pt.
-        // No default arm: an unmapped language must fail loudly.
         return match ($language) {
             VersionLanguageEnum::PORTUGUESE_BR => 'pt',
             VersionLanguageEnum::ENGLISH => 'en',
