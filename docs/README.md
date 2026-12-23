@@ -18,7 +18,8 @@ docs/
     ├── chapters/
     ├── versions/
     ├── auth/
-    └── support/
+    ├── support/
+    └── verse-images/
 ```
 
 **Documentação geral** — vale para qualquer parte da API: camadas, como delegar do controller, erros HTTP, testes.
@@ -46,6 +47,7 @@ Ver [modules/README.md](./modules/README.md).
 | `GET` | `/api/versions/{version}/books/{abbreviation}/chapters/{number}` | [chapters/text-sources.md](./modules/chapters/text-sources.md) |
 | `POST/PUT/DELETE` | `/api/admin/versions` | [versions/import.md](./modules/versions/import.md) |
 | `POST` | `/api/support` | [support/integration.md](./modules/support/integration.md) |
+| `GET` | `/api/verse-images` | [verse-images/youversion.md](./modules/verse-images/youversion.md) |
 | `GET` | `/api/user`, `/api/admin/me`, `/auth/*` | [auth/authentication.md](./modules/auth/authentication.md) |
 
 ## Comandos no Docker
