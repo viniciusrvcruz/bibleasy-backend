@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use App\Enums\VersionLanguageEnum;
 use App\Services\VerseImage\Adapters\YouVersionVerseImageAdapter;
+use GuzzleHttp\Exception\ResponseTransferException;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
+use GuzzleHttp\Psr7\Response as PsrResponse;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -202,6 +206,35 @@ describe('YouVersionVerseImageAdapter', function () {
             expect($result->images)->toHaveCount(1);
         });
 
+        it('returns an uncacheable empty list when every image record is malformed', function () {
+            $log = Log::spy();
+            ($this->fakeImages)([($this->image)(['width' => '1280']), ($this->image)(['id' => 1])]);
+
+            $result = ($this->adapter)()->getImages('JHN.3.16', VersionLanguageEnum::ENGLISH);
+
+            expect($result->images)->toBeEmpty()
+                ->and($result->maxAge)->toBeNull();
+            $log->shouldHaveReceived('warning')->once();
+        });
+
+        it('keeps the provider max-age when only some image records are malformed', function () {
+            ($this->fakeImages)([($this->image)(), ($this->image)(['width' => '1280'])]);
+
+            $result = ($this->adapter)()->getImages('JHN.3.16', VersionLanguageEnum::ENGLISH);
+
+            expect($result->images)->toHaveCount(1)
+                ->and($result->maxAge)->toBe(3600);
+        });
+
+        it('keeps the provider max-age when the list of images is empty', function () {
+            ($this->fakeImages)([]);
+
+            $result = ($this->adapter)()->getImages('JHN.3.16', VersionLanguageEnum::ENGLISH);
+
+            expect($result->images)->toBeEmpty()
+                ->and($result->maxAge)->toBe(3600);
+        });
+
         it('does not keep responses: every call reaches the provider', function () {
             ($this->fakeImages)([($this->image)()]);
 
@@ -322,5 +355,25 @@ describe('YouVersionVerseImageAdapter', function () {
                 ->and($result->maxAge)->toBeNull();
             $log->shouldHaveReceived('warning')->once();
         });
+
+        it('returns an uncacheable empty list when the transfer of the response breaks midway', function (int $status, string $level) {
+            $log = Log::spy();
+            Http::fake(['*' => fn (Request $request): PromiseInterface => Create::rejectionFor(new ResponseTransferException(
+                'cURL error 18: transfer closed with outstanding read data remaining',
+                $request->toPsrRequest(),
+                new PsrResponse($status, ['Cache-Control' => 'private, max-age=3600'], 'par'),
+            ))]);
+
+            $result = ($this->adapter)()->getImages('JHN.3.16', VersionLanguageEnum::ENGLISH);
+
+            expect($result->images)->toBeEmpty()
+                ->and($result->maxAge)->toBeNull();
+            $log->shouldHaveReceived($level)->once();
+        })->with([
+            'success' => [200, 'warning'],
+            'rejected' => [403, 'error'],
+            'rate limited' => [429, 'warning'],
+            'unavailable' => [503, 'warning'],
+        ]);
     });
 });

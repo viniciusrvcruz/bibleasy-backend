@@ -132,8 +132,10 @@ A YouVersion pode mudar ou encerrar o serviço sem aviso, então nenhuma falha d
 | `5xx` | `[]`, `no-store` | `warning` |
 | Outros `4xx` (`400`, `401`, `403`, `404`, `422`) | `[]`, `no-store` | `error`: requisição ou App Key errada, não se resolve sozinho |
 | Erro de conexão / timeout (5s) | `[]`, `no-store` | `warning` |
+| Transferência interrompida no meio do corpo | `[]`, `no-store` | O do status recebido; `warning` se era `2xx` |
 | `200` sem `data` em array | `[]`, `no-store` | `warning` |
-| Registro malformado (sem `id`/`passage_id`, URL não `https`, dimensões inválidas) | Registro descartado, os demais seguem | `warning` |
+| Registro malformado (sem `id`/`passage_id`, URL não `https`, dimensões inválidas) | Registro descartado, os demais seguem com o `max-age` da origem | `warning` |
+| Todos os registros malformados | `[]`, `no-store` | `warning` |
 | App Key ou base URL ausente | `[]`, `no-store`, sem chamar a API | `warning` |
 
 Se `aspect_ratio` faltar, o adapter calcula `width / height` com três casas.

@@ -9,6 +9,7 @@ use App\Services\VerseImage\DTOs\VerseImageDTO;
 use App\Services\VerseImage\DTOs\VerseImagesResponseDTO;
 use App\Services\VerseImage\Interfaces\VerseImageProviderInterface;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -53,6 +54,11 @@ class YouVersionVerseImageAdapter implements VerseImageProviderInterface
             Log::warning('Verse images: YouVersion request failed.', [...$context, 'error' => $exception->getMessage()]);
 
             return VerseImagesResponseDTO::uncacheableEmpty();
+        } catch (RequestException $exception) {
+            // Thrown even without throw(), when the transfer of a 4xx/5xx breaks midway.
+            $this->logFailedResponse($exception->response, $context);
+
+            return VerseImagesResponseDTO::uncacheableEmpty();
         }
 
         if ($response->status() === HttpStatus::HTTP_NO_CONTENT) {
@@ -90,6 +96,11 @@ class YouVersionVerseImageAdapter implements VerseImageProviderInterface
                 'received' => count($items),
                 'kept' => $images->count(),
             ]);
+        }
+
+        // Every record was malformed: not the same as having no art, so it must not be stored.
+        if ($items !== [] && $images->isEmpty()) {
+            return VerseImagesResponseDTO::uncacheableEmpty();
         }
 
         return new VerseImagesResponseDTO(images: $images, maxAge: $this->maxAge($response));
