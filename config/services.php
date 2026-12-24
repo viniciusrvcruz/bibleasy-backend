@@ -50,6 +50,11 @@ return [
         'base_url' => env('API_BIBLE_BASE_URL'),
     ],
 
+    'youversion' => [
+        'base_url' => env('YOUVERSION_BASE_URL', 'https://api.youversion.com/v1'),
+        'app_key' => env('YOUVERSION_APP_KEY'),
+    ],
+
     'olie_flow' => [
         'base_url' => env('OLIE_FLOW_BASE_URL'),
         'api_key' => env('OLIE_FLOW_API_KEY'),

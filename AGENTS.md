@@ -155,6 +155,6 @@ When adding endpoints, **mirror existing naming**, nesting, and middleware choic
 - Human-oriented overview, endpoints, and import pipeline: **`README.md`**.
 - **Deep-dive guides (Portuguese)** in **`docs/`** — start at [`docs/README.md`](docs/README.md):
   - Project-wide (any feature): [architecture](./docs/architecture/overview.md), [exceptions/API](./docs/api/exceptions-and-responses.md), [testing](./docs/testing/overview.md)
-  - Domain modules: [`docs/modules/`](docs/modules/) — [chapters](./docs/modules/chapters/text-sources.md), [version import](./docs/modules/versions/import.md), [auth](./docs/modules/auth/authentication.md), [support](./docs/modules/support/integration.md)
+  - Domain modules: [`docs/modules/`](docs/modules/) — [chapters](./docs/modules/chapters/text-sources.md), [version import](./docs/modules/versions/import.md), [auth](./docs/modules/auth/authentication.md), [support](./docs/modules/support/integration.md), [verse images](./docs/modules/verse-images/youversion.md) (YouVersion responses are `private`: never cache them server-side)
 
 When in doubt, **find the closest existing feature** (chapter read, version import, support ticket) and **copy its layering** rather than introducing a new architectural style.

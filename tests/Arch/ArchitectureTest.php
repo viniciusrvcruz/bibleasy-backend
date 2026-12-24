@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use App\Exceptions\CustomException;
 use App\Services\Chapter\Interfaces\ChapterSourceAdapterInterface;
+use App\Services\VerseImage\Interfaces\VerseImageProviderInterface;
 use App\Services\Version\Interfaces\VersionAdapterInterface;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -65,6 +66,7 @@ arch('DTOs are immutable')
     ->expect([
         'App\Services\Chapter\DTOs',
         'App\Services\Support\DTOs',
+        'App\Services\VerseImage\DTOs',
         'App\Services\Version\DTOs',
     ])
     ->toBeReadonly()
@@ -74,6 +76,7 @@ arch('service contracts are interfaces')
     ->expect([
         'App\Services\Chapter\Interfaces',
         'App\Services\Support\Interfaces',
+        'App\Services\VerseImage\Interfaces',
         'App\Services\Version\Interfaces',
     ])
     ->toBeInterfaces()
@@ -96,6 +99,11 @@ arch('validators are named as such')
 arch('chapter source adapters implement the chapter contract')
     ->expect('App\Services\Chapter\Adapters')
     ->toImplement(ChapterSourceAdapterInterface::class)
+    ->toHaveSuffix('Adapter');
+
+arch('verse image adapters implement the provider contract')
+    ->expect('App\Services\VerseImage\Adapters')
+    ->toImplement(VerseImageProviderInterface::class)
     ->toHaveSuffix('Adapter');
 
 // The Usfm sub-namespace holds parsing helpers used by UsfmAdapter, not adapters.

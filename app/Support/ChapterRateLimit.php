@@ -18,6 +18,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ChapterRateLimit
 {
+    public const string NAME = 'chapter';
+
     public const int MAX_ATTEMPTS_PER_MINUTE = 60;
 
     public const int BLOCK_DURATION_SECONDS = 3600; // 1 hour
@@ -80,7 +82,7 @@ class ChapterRateLimit
      */
     public static function register(): void
     {
-        RateLimiter::for('chapter', function (Request $request) {
+        RateLimiter::for(self::NAME, function (Request $request) {
             if (self::shouldBypassRateLimit($request)) {
                 return Limit::none();
             }
