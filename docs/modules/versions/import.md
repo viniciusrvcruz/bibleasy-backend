@@ -103,6 +103,7 @@ Core do serviço:
 | `app/Services/Version/Factories/VersionAdapterFactory.php` | Registry de formatos de arquivo |
 | `app/Services/Version/Validators/VersionValidator.php` | Integridade estrutural e de conteúdo |
 | `app/Services/Version/Importers/VersionImporter.php` | Insere books, chapters, verses, verse_references |
+| `app/Services/Version/ApiBibleStructureService.php` | Lê a estrutura de uma versão na Api.Bible (comando `api-bible:export-structure`) |
 
 Árvore de DTOs depois da adaptação: `VersionDTO` → `BookDTO` → `ChapterDTO` → `VerseDTO` + `VerseReferenceDTO`.
 
@@ -178,6 +179,23 @@ Um único JSON com a chave `books`. O `id` do livro (em minúsculas) precisa exi
 ```
 
 Use com `text_source=api_bible`, `external_version_id` e `cache_ttl`.
+
+#### Gerar o arquivo a partir da Api.Bible
+
+O arquivo não precisa vir da YouVersion. O comando abaixo lê a estrutura na própria Api.Bible e grava o JSON neste formato:
+
+```bash
+docker compose exec bible_api php artisan api-bible:export-structure {external_version_id}
+```
+
+O resultado fica em `storage/app/private/version-structures/{external_version_id}.json`; envie-o em `files` com `adapter=json_youversion`.
+
+- `ApiBibleStructureService` busca livros e capítulos em uma chamada e depois pede a Bíblia inteira como uma passagem. A Api.Bible corta cada resposta em 200 versículos, então são cerca de 160 chamadas por versão, que contam na cota mensal do plano.
+- Só os números são gravados; o texto da resposta é descartado.
+- Versículos agrupados (`NUM.1.5-NUM.1.16`) viram um registro por número.
+- Capítulos `intro` são ignorados. Capítulo sem versículos, ID de versículo desconhecido ou erro da API interrompem o comando sem gravar o arquivo.
+
+Antes de importar uma versão nova, confira em [Capítulos e fontes de texto](../chapters/text-sources.md#adapter-apibible-apibiblechapteradapter) o que o parser lê: a estrutura pode ser exportada mesmo que parte do texto ainda não seja suportada.
 
 ### `usfm`
 
