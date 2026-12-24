@@ -34,7 +34,7 @@ function apiBiblePassage(string $id, array $verseIds): array
     ]];
 }
 
-describe('versions:export-structure', function () {
+describe('api-bible:export-structure', function () {
     beforeEach(function () {
         config([
             'services.api_bible.key' => 'test-key',
@@ -62,7 +62,7 @@ describe('versions:export-structure', function () {
             ),
         ]);
 
-        $this->artisan('versions:export-structure', ['external_version_id' => 'bible-01'])
+        $this->artisan('api-bible:export-structure', ['external_version_id' => 'bible-01'])
             ->expectsOutputToContain('Exported 2 books, 3 chapters and 6 verses.')
             ->assertSuccessful();
 
@@ -95,7 +95,7 @@ describe('versions:export-structure', function () {
             ),
         ]);
 
-        $this->artisan('versions:export-structure', ['external_version_id' => 'bible-01'])->assertSuccessful();
+        $this->artisan('api-bible:export-structure', ['external_version_id' => 'bible-01'])->assertSuccessful();
 
         $structure = Storage::disk('local')->json('version-structures/bible-01.json');
 
@@ -108,7 +108,7 @@ describe('versions:export-structure', function () {
             'api.test/v1/bibles/bible-01/passages/*' => Http::response(apiBiblePassage('JON.1.1', ['JON.1.1'])),
         ]);
 
-        $this->artisan('versions:export-structure', ['external_version_id' => 'bible-01'])
+        $this->artisan('api-bible:export-structure', ['external_version_id' => 'bible-01'])
             ->expectsOutputToContain("Api.Bible returned no verses for chapter 'JON.2'")
             ->assertFailed();
 
@@ -123,13 +123,13 @@ describe('versions:export-structure', function () {
             'api.test/v1/bibles/bible-01/passages/*' => Http::response(apiBiblePassage('JON.1.1', ['JON.1.1'])),
         ]);
 
-        $this->artisan('versions:export-structure', ['external_version_id' => 'bible-01'])->assertSuccessful();
+        $this->artisan('api-bible:export-structure', ['external_version_id' => 'bible-01'])->assertSuccessful();
     });
 
     it('does not retry when Api.Bible rejects the request', function () {
         Http::fake(['api.test/*' => Http::response(['message' => 'Forbidden'], 403)]);
 
-        $this->artisan('versions:export-structure', ['external_version_id' => 'bible-01'])
+        $this->artisan('api-bible:export-structure', ['external_version_id' => 'bible-01'])
             ->expectsOutputToContain('HTTP 403')
             ->assertFailed();
 
@@ -140,7 +140,7 @@ describe('versions:export-structure', function () {
         config(['services.api_bible.key' => $key]);
         Http::fake();
 
-        $this->artisan('versions:export-structure', ['external_version_id' => $id])
+        $this->artisan('api-bible:export-structure', ['external_version_id' => $id])
             ->expectsOutputToContain($message)
             ->assertFailed();
 

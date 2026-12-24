@@ -9,9 +9,9 @@ use App\Services\Version\ApiBibleStructureService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
-class ExportVersionStructureCommand extends Command
+class ExportApiBibleStructureCommand extends Command
 {
-    protected $signature = 'versions:export-structure {external_version_id : The Api.Bible version ID}';
+    protected $signature = 'api-bible:export-structure {external_version_id : The Api.Bible version ID}';
 
     protected $description = 'Export the structure of an Api.Bible version as JSON, ready to import with the json_youversion adapter';
 

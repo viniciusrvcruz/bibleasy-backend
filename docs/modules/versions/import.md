@@ -103,7 +103,7 @@ Core do serviço:
 | `app/Services/Version/Factories/VersionAdapterFactory.php` | Registry de formatos de arquivo |
 | `app/Services/Version/Validators/VersionValidator.php` | Integridade estrutural e de conteúdo |
 | `app/Services/Version/Importers/VersionImporter.php` | Insere books, chapters, verses, verse_references |
-| `app/Services/Version/ApiBibleStructureService.php` | Lê a estrutura de uma versão na Api.Bible (comando `versions:export-structure`) |
+| `app/Services/Version/ApiBibleStructureService.php` | Lê a estrutura de uma versão na Api.Bible (comando `api-bible:export-structure`) |
 
 Árvore de DTOs depois da adaptação: `VersionDTO` → `BookDTO` → `ChapterDTO` → `VerseDTO` + `VerseReferenceDTO`.
 
@@ -185,7 +185,7 @@ Use com `text_source=api_bible`, `external_version_id` e `cache_ttl`.
 O arquivo não precisa vir da YouVersion. O comando abaixo lê a estrutura na própria Api.Bible e grava o JSON neste formato:
 
 ```bash
-docker compose exec bible_api php artisan versions:export-structure {external_version_id}
+docker compose exec bible_api php artisan api-bible:export-structure {external_version_id}
 ```
 
 O resultado fica em `storage/app/private/version-structures/{external_version_id}.json`; envie-o em `files` com `adapter=json_youversion`.
