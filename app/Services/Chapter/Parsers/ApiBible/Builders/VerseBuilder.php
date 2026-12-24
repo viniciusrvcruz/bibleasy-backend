@@ -19,6 +19,9 @@ class VerseBuilder
 
     public string $refPrefix = '';
 
+    /** Text shown before the verse number. */
+    public ?string $prefix = null;
+
     private int $slugCount = 0;
 
     private int $titleSlugCount = 0;

@@ -969,4 +969,114 @@ describe('ApiBibleContentParser', function () {
             ->and($v23->text)->toContain('"Assim declaro eu, Ciro, rei da Pérsia:')
             ->and($v23->text)->toContain('"O Senhor, o Deus dos céus, deu-me todos os reinos da terra');
     });
+
+    describe('acrostic letters (qac)', function () {
+        $text = fn (string $text, string $verseId) => ['text' => $text, 'type' => 'text', 'attrs' => ['verseId' => $verseId]];
+        $verse = fn (string $number) => ['name' => 'verse', 'type' => 'tag', 'attrs' => ['number' => $number, 'style' => 'v'], 'items' => [['text' => $number, 'type' => 'text']]];
+        $letter = fn (string $letter, string $verseId) => ['name' => 'char', 'type' => 'tag', 'attrs' => ['style' => 'qac'], 'items' => [$text($letter, $verseId)]];
+        $para = fn (string $style, array $items) => ['name' => 'para', 'type' => 'tag', 'attrs' => ['style' => $style], 'items' => $items];
+
+        it('moves the letter to the prefix of the verse it opens', function () use ($text, $verse, $letter, $para) {
+            // The letter and the space after it carry the ID of the previous verse, except in the first one.
+            $verses = app(ApiBibleContentParser::class)->parse([
+                $para('s1', [['text' => 'Jerusalém destruída', 'type' => 'text']]),
+                $para('q', [$letter('Álefe —', 'LAM.1.1'), $text(' ', 'LAM.1.1'), $verse('1'), $text('Como jaz solitária', 'LAM.1.1')]),
+                $para('q', [$text('a cidade outrora populosa!', 'LAM.1.1')]),
+                $para('q', [$letter('Bete —', 'LAM.1.1'), $text(' ', 'LAM.1.1'), $verse('2'), $text('Chora amargamente', 'LAM.1.2')]),
+                $para('q', [$verse('3'), $text('Judá foi levado ao exílio', 'LAM.1.3')]),
+            ], 'LAM', '1', 'DEV');
+
+            expect($verses->pluck('prefix')->all())->toBe(['Álefe —', 'Bete —', null])
+                ->and($verses[0]->text)->toBe("Como jaz solitária\na cidade outrora populosa!\n")
+                ->and($verses[1]->text)->toBe("Chora amargamente\n")
+                ->and($verses[0]->titles)->toHaveCount(1)
+                ->and($verses[0]->titles->first()->text)->toBe('Jerusalém destruída')
+                ->and($verses[0]->titles->first()->position)->toBe(VerseTitlePositionEnum::START);
+        });
+
+        it('keeps the letter in the text when it is inside the verse', function (array $items) use ($para) {
+            $verses = app(ApiBibleContentParser::class)->parse([$para('q', $items)], 'PSA', '25', 'DEV');
+
+            expect($verses->first()->prefix)->toBeNull()
+                ->and($verses->first()->text)->toBe("A ti, Senhor\n");
+        })->with([
+            'followed by text' => [[$verse('1'), $letter('A', 'PSA.25.1'), $text(' ti, Senhor', 'PSA.25.1')]],
+            'at the end of the paragraph' => [[$verse('1'), $text('A ti, ', 'PSA.25.1'), $letter('Senhor', 'PSA.25.1')]],
+        ]);
+    });
+
+    describe('text that could be lost', function () {
+        $text = fn (string $text) => ['text' => $text, 'type' => 'text', 'attrs' => ['verseId' => 'GEN.1.1']];
+        $tag = fn (string $name, string $style, array $items) => ['name' => $name, 'type' => 'tag', 'attrs' => ['style' => $style, 'verseId' => 'GEN.1.1'], 'items' => $items];
+        $verse = ['name' => 'verse', 'type' => 'tag', 'attrs' => ['number' => '1', 'style' => 'v'], 'items' => []];
+        $base = $tag('para', 'p', [$verse, $text('Base')]);
+
+        it('warns when it cannot read the text', function (array $content, string $message) {
+            $log = Log::spy();
+
+            app(ApiBibleContentParser::class)->parse($content, 'GEN', '1', 'DEV');
+
+            $log->shouldHaveReceived('warning')
+                ->withArgs(fn (string $logged, array $context) => str_contains($logged, $message)
+                    && $context['context'] === 'GEN.1'
+                    && $context['version_abbreviation'] === 'DEV')
+                ->once();
+        })->with([
+            'note inside a char' => [
+                [$tag('para', 'p', [$verse, $tag('char', 'wj', [$text('Dito'), $tag('note', 'f', [$text('Nota')])])])],
+                'unhandled nested item skipped',
+            ],
+            'unknown tag inside a title' => [
+                [$tag('para', 's1', [$text('Título'), $tag('figure', '', [$text('Legenda')])]), $base],
+                'unhandled nested item skipped',
+            ],
+            'table' => [
+                [$base, $tag('table', '', [$tag('row', '', [$tag('cell', '', [$text('Célula')])])])],
+                'non-para content skipped',
+            ],
+            'title in a chapter without verses' => [
+                [$tag('para', 's1', [$text('Título')])],
+                'title skipped',
+            ],
+        ]);
+
+        it('keeps the text of a blank paragraph (b) that is not blank', function () use ($text, $tag, $base) {
+            $verses = app(ApiBibleContentParser::class)->parse([$base, $tag('para', 'b', [$text('Texto')])], 'GEN', '1', 'DEV');
+
+            expect($verses->first()->text)->toBe("Base\nTexto\n");
+        });
+
+        it('attaches the last title to the last verse with text', function () use ($text, $tag, $base) {
+            $emptyVerse = $tag('para', 'q', [
+                $tag('char', 'qac', [$text('Bete —')]),
+                ['name' => 'verse', 'type' => 'tag', 'attrs' => ['number' => '2', 'style' => 'v'], 'items' => []],
+            ]);
+
+            $verses = app(ApiBibleContentParser::class)->parse([$base, $emptyVerse, $tag('para', 's1', [$text('Título')])], 'GEN', '1', 'DEV');
+
+            expect($verses->first()->titles->pluck('text')->all())->toBe(['Título']);
+        });
+
+        it('reads section range titles (sr) as reference titles', function () use ($text, $tag, $base) {
+            $verses = app(ApiBibleContentParser::class)->parse([$tag('para', 'sr', [$text('Mt 5—7')]), $base], 'GEN', '1', 'DEV');
+
+            expect($verses->first()->text)->toBe("Base\n")
+                ->and($verses->first()->titles->first()->text)->toBe('Mt 5—7')
+                ->and($verses->first()->titles->first()->type)->toBe(VerseTitleTypeEnum::REFERENCE);
+        });
+
+        it('keeps note keywords and ignores the note origin without warning', function () use ($text, $tag, $verse) {
+            $log = Log::spy();
+            $note = $tag('note', 'x', [
+                $tag('char', 'xo', [$text('8.20 ')]),
+                $tag('char', 'xk', [$text('muitas vezes: ')]),
+                $tag('char', 'xt', [$text('Mt 9.6')]),
+            ]);
+
+            $verses = app(ApiBibleContentParser::class)->parse([$tag('para', 'p', [$verse, $text('Base'), $note])], 'GEN', '1', 'DEV');
+
+            expect($verses->first()->references->first()->text)->toBe('muitas vezes: Mt 9.6');
+            $log->shouldNotHaveReceived('warning');
+        });
+    });
 });

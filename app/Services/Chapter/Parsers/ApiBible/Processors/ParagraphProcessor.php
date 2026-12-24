@@ -27,7 +27,7 @@ class ParagraphProcessor
 
     private const array SPEAKER_TITLE_STYLES = ['sp'];
 
-    private const array REFERENCE_TITLE_STYLES = ['r', 'mr'];
+    private const array REFERENCE_TITLE_STYLES = ['r', 'mr', 'sr'];
 
     public function __construct(
         private readonly TitleBuffer $titleBuffer,
@@ -80,7 +80,8 @@ class ParagraphProcessor
             return;
         }
 
-        if ($style === self::BLANK_PARAGRAPH_STYLE) {
+        // A blank paragraph with text is not expected, but is read as a regular one so the text is kept.
+        if ($style === self::BLANK_PARAGRAPH_STYLE && ! $this->itemProcessor->hasText($items)) {
             $this->itemProcessor->addBlankLine();
 
             return;
