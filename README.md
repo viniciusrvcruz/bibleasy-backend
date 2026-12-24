@@ -194,6 +194,7 @@ docker compose exec bible_api php artisan admin:create admin@example.com
 | `GET` | `/api/versions` | Lista versões disponíveis |
 | `GET` | `/api/versions/{version}/books` | Lista livros de uma versão |
 | `GET` | `/api/versions/{version}/books/{abbreviation}/chapters/{number}` | Capítulo completo |
+| `GET` | `/api/verse-images?passage=…&language=…` | Imagens de um versículo ou intervalo ([doc](docs/modules/verse-images/youversion.md)) |
 
 ### Autenticados (Admin)
 
