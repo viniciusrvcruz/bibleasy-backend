@@ -19,6 +19,9 @@ class VerseBuilder
 
     public string $refPrefix = '';
 
+    /** Last verse of a group shown as a single block (e.g. 16 in "5-16"). */
+    public ?int $numberEnd = null;
+
     /** Text shown before the verse number. */
     public ?string $prefix = null;
 

@@ -29,6 +29,8 @@ class ParagraphProcessor
 
     private const array REFERENCE_TITLE_STYLES = ['r', 'mr', 'sr'];
 
+    private const string TABLE_CELL_SEPARATOR = ': ';
+
     public function __construct(
         private readonly TitleBuffer $titleBuffer,
         private readonly ItemProcessor $itemProcessor,
@@ -37,6 +39,12 @@ class ParagraphProcessor
 
     public function process(array $paragraph, ParsingContext $baseContext): void
     {
+        if (($paragraph['name'] ?? '') === 'table' && ($paragraph['type'] ?? '') === 'tag') {
+            $this->processTable($paragraph['items'] ?? [], $baseContext);
+
+            return;
+        }
+
         if (! $this->isParagraphTag($paragraph)) {
             $name = $paragraph['name'] ?? '(no name)';
             $type = $paragraph['type'] ?? '(no type)';
@@ -107,6 +115,59 @@ class ParagraphProcessor
         $this->itemProcessor->addParagraphStart();
         $this->itemProcessor->processItems($items, $context);
         $this->itemProcessor->addParagraphEnd();
+    }
+
+    /**
+     * Reads each table row as a line of the verse, with its cells separated by a colon
+     * (e.g. "Rúben: Elisur, filho de Sedeur").
+     */
+    private function processTable(array $rows, ParsingContext $baseContext): void
+    {
+        $context = new ParsingContext(
+            bookId: $baseContext->bookId,
+            chapterNumber: $baseContext->chapterNumber,
+            paragraphStyle: 'table'
+        );
+
+        foreach ($rows as $row) {
+            $items = [];
+
+            foreach ($row['items'] ?? [] as $cell) {
+                // Anything other than a cell goes through as is, so the item processor reports it.
+                $cellItems = ($cell['name'] ?? '') === 'cell' ? $cell['items'] ?? [] : [$cell];
+
+                if (! $this->itemProcessor->hasText($cellItems)) {
+                    continue;
+                }
+
+                if ($items !== []) {
+                    $items[] = ['type' => 'text', 'text' => self::TABLE_CELL_SEPARATOR];
+                }
+
+                array_push($items, ...$this->trimLastText($cellItems));
+            }
+
+            $this->itemProcessor->addParagraphStart();
+            $this->itemProcessor->processItems($items, $context);
+            $this->itemProcessor->addParagraphEnd();
+        }
+    }
+
+    /**
+     * Cells end with a space that would be left before the separator.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<int, array<string, mixed>>
+     */
+    private function trimLastText(array $items): array
+    {
+        $last = array_key_last($items);
+
+        if ($last !== null && isset($items[$last]['text'])) {
+            $items[$last]['text'] = rtrim($items[$last]['text']);
+        }
+
+        return $items;
     }
 
     private function isParagraphTag(array $para): bool

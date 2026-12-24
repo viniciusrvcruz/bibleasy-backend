@@ -1030,9 +1030,13 @@ describe('ApiBibleContentParser', function () {
                 [$tag('para', 's1', [$text('Título'), $tag('figure', '', [$text('Legenda')])]), $base],
                 'unhandled nested item skipped',
             ],
-            'table' => [
-                [$base, $tag('table', '', [$tag('row', '', [$tag('cell', '', [$text('Célula')])])])],
+            'unknown structure at the top level' => [
+                [$base, $tag('sidebar', '', [$tag('para', 'p', [$text('Texto')])])],
                 'non-para content skipped',
+            ],
+            'unknown item in a table row' => [
+                [$base, $tag('table', '', [$tag('row', 'tr', [$tag('figure', '', [$text('Legenda')])])])],
+                'unhandled item type',
             ],
             'title in a chapter without verses' => [
                 [$tag('para', 's1', [$text('Título')])],
@@ -1076,6 +1080,59 @@ describe('ApiBibleContentParser', function () {
             $verses = app(ApiBibleContentParser::class)->parse([$tag('para', 'p', [$verse, $text('Base'), $note])], 'GEN', '1', 'DEV');
 
             expect($verses->first()->references->first()->text)->toBe('muitas vezes: Mt 9.6');
+            $log->shouldNotHaveReceived('warning');
+        });
+    });
+
+    describe('grouped verses and tables', function () {
+        $block = 'NUM.1.5-NUM.1.16';
+        $text = fn (string $text, string $verseId) => ['text' => $text, 'type' => 'text', 'attrs' => ['verseId' => $verseId]];
+        $verse = fn (string $number) => ['name' => 'verse', 'type' => 'tag', 'attrs' => ['number' => $number, 'style' => 'v'], 'items' => [['text' => $number, 'type' => 'text']]];
+        $tag = fn (string $name, string $style, array $items) => ['name' => $name, 'type' => 'tag', 'attrs' => ['style' => $style], 'items' => $items];
+        $row = fn (string $cellStyle, array ...$cells) => $tag('row', 'tr', array_map(fn (array $items) => $tag('cell', $cellStyle, $items), $cells));
+
+        it('returns grouped verses as a single item with its last number', function () use ($block, $text, $verse, $tag) {
+            $log = Log::spy();
+            $verses = app(ApiBibleContentParser::class)->parse([
+                $tag('para', 'p', [$verse('4'), $text('Vocês chamarão um chefe.', 'NUM.1.4')]),
+                $tag('para', 'p', [
+                    $verse('5-16'),
+                    $text('São estes os nomes que o ', $block),
+                    $tag('char', 'nd', [$text('Senhor', $block)]),
+                    $text(' escolheu:', $block),
+                ]),
+                $tag('para', 'p', [$verse('17-18'), $text('Então reuniram o povo.', 'NUM.1.17-NUM.1.18'), $verse('19'), $text('Assim foi feito.', 'NUM.1.19')]),
+            ], 'NUM', '1', 'DEV');
+
+            expect($verses->map(fn ($verse) => [$verse->number, $verse->numberEnd, $verse->text])->all())->toBe([
+                [4, null, "Vocês chamarão um chefe.\n"],
+                [5, 16, "São estes os nomes que o Senhor escolheu:\n"],
+                [17, 18, 'Então reuniram o povo.'],
+                [19, null, "Assim foi feito.\n"],
+            ]);
+            $log->shouldNotHaveReceived('warning');
+        });
+
+        it('reads a table as one line per row, keeping its notes', function () use ($block, $text, $verse, $tag, $row) {
+            $log = Log::spy();
+            $note = ['name' => 'note', 'type' => 'tag', 'attrs' => ['style' => 'f', 'verseId' => $block], 'items' => [
+                $tag('char', 'ft', [['text' => 'Ou Eliasur.', 'type' => 'text']]),
+            ]];
+
+            $verses = app(ApiBibleContentParser::class)->parse([
+                $tag('para', 'p', [$verse('5-16'), $text('São estes os nomes:', $block)]),
+                $tag('para', 'b', []),
+                $tag('table', '', [
+                    $row('th1', [$text('Tribo ', $block)], [$text('Chefe', $block)]),
+                    $row('tc1', [$text('Rúben ', $block)], [$text('Elisur', $block), $note]),
+                    $row('tc1', [], [$text('Selumiel', $block)]),
+                ]),
+                $tag('para', 'p', [$verse('17'), $text('Então reuniram o povo.', 'NUM.1.17')]),
+            ], 'NUM', '1', 'DEV');
+
+            expect($verses[0]->text)->toBe("São estes os nomes:\n\nTribo: Chefe\nRúben: Elisur{{1}}\nSelumiel\n")
+                ->and($verses[0]->references->pluck('text')->all())->toBe(['Ou Eliasur.'])
+                ->and($verses[1]->text)->toBe("Então reuniram o povo.\n");
             $log->shouldNotHaveReceived('warning');
         });
     });

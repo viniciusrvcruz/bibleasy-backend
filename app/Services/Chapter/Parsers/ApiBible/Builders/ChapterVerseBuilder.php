@@ -49,7 +49,8 @@ class ChapterVerseBuilder
                 text: rtrim($data->getFullText(), " \t"),
                 titles: collect($data->titles),
                 references: collect($data->references),
-                prefix: $data->prefix
+                prefix: $data->prefix,
+                numberEnd: $data->numberEnd
             ))
             ->values();
     }
