@@ -58,6 +58,13 @@ class ApiBibleContentParser
             );
         }
 
+        foreach ($this->titleBuffer->flush() as $title) {
+            $this->warnings->add('ApiBibleContentParser: title skipped (chapter has no verse to attach it to).', [
+                'context' => $context->getContextKey(),
+                'title_text' => $title->text,
+            ]);
+        }
+
         $verses = $this->builder->build();
 
         $this->collectReferenceSlugWarnings($verses, $bookId, $chapterNumber);

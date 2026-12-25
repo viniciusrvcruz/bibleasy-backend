@@ -31,15 +31,9 @@ class ChapterVerseBuilder
      */
     public function getLastVerseNumberWithContent(): ?int
     {
-        $numbers = array_keys($this->verses);
-        if ($numbers === []) {
-            return null;
-        }
+        $numbers = array_keys(array_filter($this->verses, fn (VerseBuilder $verse) => $verse->hasContent()));
 
-        $max = max($numbers);
-        $verse = $this->verses[$max];
-
-        return $verse->hasContent() ? $max : null;
+        return $numbers === [] ? null : max($numbers);
     }
 
     /**
@@ -54,7 +48,9 @@ class ChapterVerseBuilder
                 number: $number,
                 text: rtrim($data->getFullText(), " \t"),
                 titles: collect($data->titles),
-                references: collect($data->references)
+                references: collect($data->references),
+                prefix: $data->prefix,
+                numberEnd: $data->numberEnd
             ))
             ->values();
     }

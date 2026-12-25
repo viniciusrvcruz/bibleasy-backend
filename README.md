@@ -265,6 +265,7 @@ Para assistentes de código, ver também **[AGENTS.md](AGENTS.md)**.
 | `docker compose exec bible_api php artisan migrate` | Executa migrations |
 | `docker compose exec bible_api php artisan db:seed --class=VersionSeeder` | Popula dados de desenvolvimento |
 | `docker compose exec bible_api php artisan admin:create {email}` | Cria admin |
+| `docker compose exec bible_api php artisan api-bible:export-structure {external_version_id}` | Gera o JSON de estrutura de uma versão da Api.Bible ([doc](docs/modules/versions/import.md#gerar-o-arquivo-a-partir-da-apibible)) |
 | `docker compose exec bible_api php artisan test` | Executa testes (PostgreSQL, banco `bible_testing`) |
 | `docker compose exec bible_api composer check` | Roda as mesmas checagens do CI |
 
