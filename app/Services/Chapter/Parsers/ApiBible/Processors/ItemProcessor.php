@@ -8,6 +8,7 @@ use App\Enums\VerseTitlePositionEnum;
 use App\Services\Chapter\DTOs\VerseReferenceResponseDTO;
 use App\Services\Chapter\DTOs\VerseTitleDTO;
 use App\Services\Chapter\Parsers\ApiBible\Builders\ChapterVerseBuilder;
+use App\Services\Chapter\Parsers\ApiBible\Builders\VerseBuilder;
 use App\Services\Chapter\Parsers\ApiBible\Enums\ItemTypeEnum;
 use App\Services\Chapter\Parsers\ApiBible\TitleBuffer;
 use App\Services\Chapter\Parsers\ApiBible\ValueObjects\ParsingContext;
@@ -24,6 +25,9 @@ class ItemProcessor
 
     /** Hebrew letter of an acrostic poem (e.g. "Bete —" in Lamentations). */
     private const string ACROSTIC_LETTER_STYLE = 'qac';
+
+    /** Matches "5" and grouped verses such as "5-16". */
+    private const string VERSE_NUMBER_PATTERN = '/^(?<first>\d+)(?:-(?<last>\d+))?$/';
 
     private const string PLACEHOLDER_FORMAT = '{{%s}}';
 
@@ -236,6 +240,30 @@ class ItemProcessor
     }
 
     /**
+     * Adds a table header as an inline title of the current verse, right above the table rows.
+     * Before the first verse there is no text to place it in, so it is buffered like any other title.
+     */
+    public function addTableHeader(VerseTitleDTO $title): void
+    {
+        if ($this->currentVerseNumber === null) {
+            $this->titleBuffer->add($title);
+
+            return;
+        }
+
+        $this->flushTitlesAsCustom($this->titleBuffer->flush(), $this->currentVerseNumber);
+
+        $verseData = $this->builder->getOrCreate($this->currentVerseNumber);
+        if ($verseData->hasContent() && ! str_ends_with($verseData->getFullText(), "\n")) {
+            $verseData->appendText("\n");
+        }
+
+        $verseData->appendText($this->addInlineTitle($verseData, $title));
+        // The title already breaks the line, so the first row must not add another break.
+        $this->isFirstTextInParagraph = false;
+    }
+
+    /**
      * Flushes buffered titles as custom inline titles (position CUSTOM with [[slug]] placeholder)
      * on the given verse.
      *
@@ -245,15 +273,19 @@ class ItemProcessor
     {
         $verseData = $this->builder->getOrCreate($verseNumber);
         foreach ($titles as $title) {
-            $slug = $verseData->nextTitleSlug();
-            $verseData->addTitle(new VerseTitleDTO(
-                $title->text,
-                $title->type,
-                VerseTitlePositionEnum::CUSTOM,
-                $slug,
-            ));
-            $verseData->appendText("\n".sprintf(self::TITLE_PLACEHOLDER_FORMAT, $slug));
+            $verseData->appendText("\n".$this->addInlineTitle($verseData, $title));
         }
+    }
+
+    /**
+     * Adds the title to the verse and returns the placeholder that marks its place in the text.
+     */
+    private function addInlineTitle(VerseBuilder $verseData, VerseTitleDTO $title): string
+    {
+        $slug = $verseData->nextTitleSlug();
+        $verseData->addTitle(new VerseTitleDTO($title->text, $title->type, VerseTitlePositionEnum::CUSTOM, $slug));
+
+        return sprintf(self::TITLE_PLACEHOLDER_FORMAT, $slug);
     }
 
     /**
@@ -299,11 +331,9 @@ class ItemProcessor
     private function handleVerse(array $item, ParsingContext $context, string $prefix = ''): void
     {
         $rawNumber = $item['attrs']['number'] ?? null;
-        $verseNumber = $rawNumber !== null && $rawNumber !== '' && is_numeric($rawNumber)
-            ? (int) $rawNumber
-            : null;
+        $matches = [];
 
-        if ($verseNumber === null) {
+        if (preg_match(self::VERSE_NUMBER_PATTERN, (string) $rawNumber, $matches) !== 1) {
             $this->warnings->add('ApiBibleContentParser: verse tag ignored (missing or invalid number).', [
                 'context' => $context->getContextKey(),
                 'verse_attrs_number' => $rawNumber,
@@ -311,6 +341,8 @@ class ItemProcessor
 
             return;
         }
+
+        $verseNumber = (int) $matches['first'];
 
         $flushedTitles = $this->titleBuffer->flush();
         if ($flushedTitles !== []) {
@@ -321,6 +353,10 @@ class ItemProcessor
             } else {
                 $this->addTitlesToVerse($flushedTitles, $verseNumber, VerseTitlePositionEnum::START);
             }
+        }
+
+        if (isset($matches['last'])) {
+            $this->builder->getOrCreate($verseNumber)->numberEnd = (int) $matches['last'];
         }
 
         if ($prefix !== '') {
@@ -551,7 +587,8 @@ class ItemProcessor
             return null;
         }
 
-        $num = substr($verseId, strlen($prefix));
+        // Grouped verses ("NUM.1.5-NUM.1.16") are identified by the first one
+        $num = explode('-', substr($verseId, strlen($prefix)))[0];
 
         return is_numeric($num) ? (int) $num : null;
     }

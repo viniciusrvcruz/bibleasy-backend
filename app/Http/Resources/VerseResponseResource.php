@@ -17,6 +17,7 @@ class VerseResponseResource extends JsonResource
     {
         return [
             'number' => $this->number,
+            'number_end' => $this->numberEnd,
             'prefix' => $this->prefix,
             'text' => $this->text,
             'titles' => VerseTitleResource::collection($this->titles),

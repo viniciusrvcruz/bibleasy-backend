@@ -99,7 +99,9 @@ Estratégia importante para manutenção:
 - Busca conteúdo na API externa com `external_version_id`.
 - `ApiBibleContentParser` + processadores em `app/Services/Chapter/Parsers/ApiBible/` convertem JSON em versos, títulos de seção e referências.
 - Letras hebraicas de acrósticos que vêm antes do versículo (estilo `qac`, ex.: Lamentações na NAA) saem em `prefix`, no versículo que elas abrem, para o cliente exibir antes do número (`Bete — ² Chora...`). Nos demais versículos, `prefix` é `null`.
-- **Nenhum texto some em silêncio:** o que o parser não sabe ler (tabelas, versículos agrupados, itens aninhados desconhecidos) gera um **warning** no log com capítulo e versão. Só são descartados sem aviso o título do livro (`mt*`), o rótulo do capítulo (`cl`) e a origem da referência cruzada (`xo`), que repetem dados já exibidos.
+- **Versículos agrupados** (ex.: `5-16` na NTLH) saem como um único item: `number: 5`, `number_end: 16`. Nos demais, `number_end` é `null`. No banco, cada número continua com a própria linha.
+- **Tabelas** entram no texto do versículo, uma linha por registro, com as células separadas por `: ` (`Rúben: Elisur, filho de Sedeur`). O cabeçalho (células `th*`) sai em `titles`, com tipo `table_header`, posição `custom` e o marcador `[[slug]]` no texto, para o cliente não o confundir com uma linha da tabela.
+- **Nenhum texto some em silêncio:** o que o parser não sabe ler (estruturas e itens aninhados desconhecidos) gera um **warning** no log com capítulo e versão. Só são descartados sem aviso o título do livro (`mt*`), o rótulo do capítulo (`cl`) e a origem da referência cruzada (`xo`), que repetem dados já exibidos.
 - `ReferenceSlugValidator` pode registrar **warnings** (não quebra a resposta).
 
 Erros de domínio: `ChapterSourceException` (`chapter_not_found`, `external_api_error`, …).
@@ -142,7 +144,7 @@ IP real: `CloudflareRealIp` lê `CF-Connecting-IP` (relevante atrás da Cloudfla
 |-----|----------|
 | `ChapterResponseDTO` | número do capítulo, abreviação do livro, lista de versos |
 | `ChapterTrackingDTO` | rastreamento de leitura exigido pela fonte (`provider`, `token`); `null` quando não há |
-| `VerseResponseDTO` | número, `prefix`, texto, `titles[]`, `references[]` |
+| `VerseResponseDTO` | número, `number_end`, `prefix`, texto, `titles[]`, `references[]` |
 | `VerseReferenceResponseDTO` | `slug`, `text` |
 | `VerseTitleDTO` | títulos/seções (principalmente Api.Bible) |
 
