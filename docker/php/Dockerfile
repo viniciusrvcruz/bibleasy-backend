@@ -1,5 +1,5 @@
 # Base stage: shared PHP image and extensions
-FROM serversideup/php:8.5-fpm-nginx-alpine AS base
+FROM serversideup/php:8.6-fpm-nginx-alpine AS base
 
 # Same as the base image default; declared so relative COPY paths are explicit.
 WORKDIR /var/www/html
