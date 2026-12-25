@@ -1030,6 +1030,10 @@ describe('ApiBibleContentParser', function () {
                 [$tag('para', 's1', [$text('Título'), $tag('figure', '', [$text('Legenda')])]), $base],
                 'unhandled nested item skipped',
             ],
+            'unknown paragraph style' => [
+                [$base, $tag('para', 'ie', [$text('Texto')])],
+                'unknown paragraph style',
+            ],
             'unknown structure at the top level' => [
                 [$base, $tag('sidebar', '', [$tag('para', 'p', [$text('Texto')])])],
                 'non-para content skipped',
@@ -1038,11 +1042,28 @@ describe('ApiBibleContentParser', function () {
                 [$base, $tag('table', '', [$tag('row', 'tr', [$tag('figure', '', [$text('Legenda')])])])],
                 'unhandled item type',
             ],
+            'text in a table outside a row' => [
+                [$base, $tag('table', '', [$text('Lista dos chefes')])],
+                'non-row table content skipped',
+            ],
+            'unknown tag in a table outside a row' => [
+                [$base, $tag('table', '', [$tag('para', 'p', [$text('Lista dos chefes')])])],
+                'non-row table content skipped',
+            ],
             'title in a chapter without verses' => [
                 [$tag('para', 's1', [$text('Título')])],
                 'title skipped',
             ],
         ]);
+
+        it('does not warn about an empty paragraph of an unknown style', function () use ($tag, $base) {
+            $log = Log::spy();
+
+            $verses = app(ApiBibleContentParser::class)->parse([$tag('para', 'ie', []), $base], 'GEN', '1', 'DEV');
+
+            expect($verses->first()->text)->toBe("Base\n");
+            $log->shouldNotHaveReceived('warning');
+        });
 
         it('keeps the text of a blank paragraph (b) that is not blank', function () use ($text, $tag, $base) {
             $verses = app(ApiBibleContentParser::class)->parse([$base, $tag('para', 'b', [$text('Texto')])], 'GEN', '1', 'DEV');

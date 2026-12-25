@@ -95,7 +95,8 @@ class ParagraphProcessor
             return;
         }
 
-        if ($style !== '' && ! $this->isKnownStyle($style)) {
+        // Empty markers (e.g. "ie", the end of a book introduction) have no text to lose.
+        if ($style !== '' && ! $this->isKnownStyle($style) && $this->itemProcessor->hasText($items)) {
             $this->warnings->add('ApiBibleContentParser: unknown paragraph style, content may be lost.', [
                 'context' => $baseContext->getContextKey(),
                 'style' => $style,
@@ -130,6 +131,12 @@ class ParagraphProcessor
         );
 
         foreach ($rows as $row) {
+            if (($row['name'] ?? '') !== 'row') {
+                $this->warnSkippedTableContent($row, $baseContext);
+
+                continue;
+            }
+
             $items = [];
 
             foreach ($row['items'] ?? [] as $cell) {
@@ -151,6 +158,19 @@ class ParagraphProcessor
             $this->itemProcessor->processItems($items, $context);
             $this->itemProcessor->addParagraphEnd();
         }
+    }
+
+    private function warnSkippedTableContent(array $item, ParsingContext $baseContext): void
+    {
+        if (! $this->itemProcessor->hasText([$item])) {
+            return;
+        }
+
+        $this->warnings->add('ApiBibleContentParser: non-row table content skipped (content may be lost).', [
+            'context' => $baseContext->getContextKey(),
+            'item_name' => $item['name'] ?? '(no name)',
+            'item_type' => $item['type'] ?? '(no type)',
+        ]);
     }
 
     /**
