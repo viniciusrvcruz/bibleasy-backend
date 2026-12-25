@@ -31,6 +31,9 @@ class ParagraphProcessor
 
     private const string TABLE_CELL_SEPARATOR = ': ';
 
+    /** Header cells are "th1", "th2"..., and body cells are "tc1", "tc2"... */
+    private const string TABLE_HEADER_CELL_PREFIX = 'th';
+
     public function __construct(
         private readonly TitleBuffer $titleBuffer,
         private readonly ItemProcessor $itemProcessor,
@@ -120,7 +123,7 @@ class ParagraphProcessor
 
     /**
      * Reads each table row as a line of the verse, with its cells separated by a colon
-     * (e.g. "Rúben: Elisur, filho de Sedeur").
+     * (e.g. "Rúben: Elisur, filho de Sedeur"). Header rows become titles inside the verse.
      */
     private function processTable(array $rows, ParsingContext $baseContext): void
     {
@@ -130,6 +133,8 @@ class ParagraphProcessor
             paragraphStyle: 'table'
         );
 
+        $this->itemProcessor->addParagraphStart();
+
         foreach ($rows as $row) {
             if (($row['name'] ?? '') !== 'row') {
                 $this->warnSkippedTableContent($row, $baseContext);
@@ -137,26 +142,69 @@ class ParagraphProcessor
                 continue;
             }
 
-            $items = [];
+            $cells = $row['items'] ?? [];
+            $items = $this->joinTableCells($cells);
 
-            foreach ($row['items'] ?? [] as $cell) {
-                // Anything other than a cell goes through as is, so the item processor reports it.
-                $cellItems = ($cell['name'] ?? '') === 'cell' ? $cell['items'] ?? [] : [$cell];
+            if ($this->isTableHeader($cells)) {
+                $this->processTableHeader($items, $context);
 
-                if (! $this->itemProcessor->hasText($cellItems)) {
-                    continue;
-                }
-
-                if ($items !== []) {
-                    $items[] = ['type' => 'text', 'text' => self::TABLE_CELL_SEPARATOR];
-                }
-
-                array_push($items, ...$this->trimLastText($cellItems));
+                continue;
             }
 
-            $this->itemProcessor->addParagraphStart();
             $this->itemProcessor->processItems($items, $context);
             $this->itemProcessor->addParagraphEnd();
+        }
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $cells
+     * @return array<int, array<string, mixed>>
+     */
+    private function joinTableCells(array $cells): array
+    {
+        $items = [];
+
+        foreach ($cells as $cell) {
+            // Anything other than a cell goes through as is, so the item processor reports it.
+            $cellItems = ($cell['name'] ?? '') === 'cell' ? $cell['items'] ?? [] : [$cell];
+
+            if (! $this->itemProcessor->hasText($cellItems)) {
+                continue;
+            }
+
+            if ($items !== []) {
+                $items[] = ['type' => 'text', 'text' => self::TABLE_CELL_SEPARATOR];
+            }
+
+            array_push($items, ...$this->trimLastText($cellItems));
+        }
+
+        return $items;
+    }
+
+    /**
+     * A row that opens a verse is never a header, because a title cannot hold the verse tag.
+     *
+     * @param  array<int, array<string, mixed>>  $cells
+     */
+    private function isTableHeader(array $cells): bool
+    {
+        foreach ($cells as $cell) {
+            if (! str_starts_with($cell['attrs']['style'] ?? '', self::TABLE_HEADER_CELL_PREFIX)
+                || in_array('verse', array_column($cell['items'] ?? [], 'name'), true)) {
+                return false;
+            }
+        }
+
+        return $cells !== [];
+    }
+
+    private function processTableHeader(array $items, ParsingContext $context): void
+    {
+        $text = $this->itemProcessor->buildTitleTextWithNotePlaceholders($items, $context);
+
+        if ($text !== '') {
+            $this->itemProcessor->addTableHeader(new VerseTitleDTO($text, VerseTitleTypeEnum::TABLE_HEADER));
         }
     }
 

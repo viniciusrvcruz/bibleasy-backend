@@ -1151,10 +1151,62 @@ describe('ApiBibleContentParser', function () {
                 $tag('para', 'p', [$verse('17'), $text('Então reuniram o povo.', 'NUM.1.17')]),
             ], 'NUM', '1', 'DEV');
 
-            expect($verses[0]->text)->toBe("São estes os nomes:\n\nTribo: Chefe\nRúben: Elisur{{1}}\nSelumiel\n")
+            expect($verses[0]->text)->toBe("São estes os nomes:\n\n[[1]]Rúben: Elisur{{1}}\nSelumiel\n")
+                ->and($verses[0]->titles)->toHaveCount(1)
+                ->and($verses[0]->titles->first()->text)->toBe('Tribo: Chefe')
+                ->and($verses[0]->titles->first()->type)->toBe(VerseTitleTypeEnum::TABLE_HEADER)
+                ->and($verses[0]->titles->first()->position)->toBe(VerseTitlePositionEnum::CUSTOM)
+                ->and($verses[0]->titles->first()->slug)->toBe('1')
                 ->and($verses[0]->references->pluck('text')->all())->toBe(['Ou Eliasur.'])
                 ->and($verses[1]->text)->toBe("Então reuniram o povo.\n");
             $log->shouldNotHaveReceived('warning');
+        });
+
+        it('keeps the notes of a table header in the title', function () use ($block, $text, $verse, $tag, $row) {
+            $note = ['name' => 'note', 'type' => 'tag', 'attrs' => ['style' => 'f', 'verseId' => $block], 'items' => [
+                $tag('char', 'ft', [['text' => 'Ou líder.', 'type' => 'text']]),
+            ]];
+
+            $verses = app(ApiBibleContentParser::class)->parse([
+                $tag('para', 'p', [$verse('5-16'), $text('Nomes:', $block)]),
+                $tag('table', '', [$row('th1', [$text('Tribo ', $block)], [$text('Chefe', $block), $note]), $row('tc1', [$text('Rúben', $block)])]),
+            ], 'NUM', '1', 'DEV');
+
+            expect($verses->first()->text)->toBe("Nomes:\n[[1]]Rúben\n")
+                ->and($verses->first()->titles->first()->text)->toBe('Tribo: Chefe{{1}}')
+                ->and($verses->first()->references->pluck('text')->all())->toBe(['Ou líder.']);
+        });
+
+        it('places a section title above the table header that follows it', function () use ($block, $text, $verse, $tag, $row) {
+            $verses = app(ApiBibleContentParser::class)->parse([
+                $tag('para', 'p', [$verse('5-16'), $text('Nomes:', $block)]),
+                $tag('para', 's1', [$text('Os chefes', $block)]),
+                $tag('table', '', [$row('th1', [$text('Tribo', $block)]), $row('tc1', [$text('Rúben', $block)])]),
+            ], 'NUM', '1', 'DEV');
+
+            expect($verses->first()->text)->toBe("Nomes:\n\n[[1]]\n[[2]]Rúben\n")
+                ->and($verses->first()->titles->pluck('text')->all())->toBe(['Os chefes', 'Tribo']);
+        });
+
+        it('shows a table header that comes before the first verse as its title', function () use ($text, $verse, $tag, $row) {
+            $verses = app(ApiBibleContentParser::class)->parse([
+                $tag('table', '', [$row('th1', [$text('Tribo', 'NUM.1.1')]), $row('tc1', [$verse('1'), $text('Rúben', 'NUM.1.1')])]),
+            ], 'NUM', '1', 'DEV');
+
+            expect($verses->first()->text)->toBe("Rúben\n")
+                ->and($verses->first()->titles->first()->text)->toBe('Tribo')
+                ->and($verses->first()->titles->first()->position)->toBe(VerseTitlePositionEnum::START);
+        });
+
+        it('reads a header row that opens a verse as text', function () use ($text, $verse, $tag, $row) {
+            $verses = app(ApiBibleContentParser::class)->parse([
+                $tag('para', 'p', [$verse('4'), $text('Base', 'NUM.1.4')]),
+                $tag('table', '', [$row('th1', [$verse('5'), $text('Tribo ', 'NUM.1.5')], [$text('Chefe', 'NUM.1.5')])]),
+            ], 'NUM', '1', 'DEV');
+
+            expect($verses->pluck('number')->all())->toBe([4, 5])
+                ->and($verses->last()->text)->toBe("Tribo: Chefe\n")
+                ->and($verses->last()->titles)->toBeEmpty();
         });
     });
 });
