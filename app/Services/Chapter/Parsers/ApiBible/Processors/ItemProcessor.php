@@ -17,7 +17,13 @@ class ItemProcessor
 {
     private const array NOTE_STYLES = ['f', 'fe', 'x', 'ef', 'ex'];
 
-    private const array NOTE_CONTENT_STYLES = ['ft', 'fqa', 'xt', 'fr', 'fq', 'fv'];
+    private const array NOTE_CONTENT_STYLES = ['ft', 'fqa', 'xt', 'fr', 'fq', 'fv', 'fk', 'xk'];
+
+    /** Verse where a cross reference is (e.g. "5.4"). Redundant next to the verse, and also dropped by the USFM import. */
+    private const string NOTE_ORIGIN_STYLE = 'xo';
+
+    /** Hebrew letter of an acrostic poem (e.g. "Bete —" in Lamentations). */
+    private const string ACROSTIC_LETTER_STYLE = 'qac';
 
     private const string PLACEHOLDER_FORMAT = '{{%s}}';
 
@@ -70,8 +76,20 @@ class ItemProcessor
     public function processItems(array $items, ParsingContext $context): void
     {
         $this->verseReceivedContentThisPara = [];
+        $items = array_values($items);
 
-        foreach ($items as $item) {
+        for ($index = 0; $index < count($items); $index++) {
+            $item = $items[$index];
+            $verseIndex = $this->findVerseOpenedByAcrosticLetter($items, $index);
+
+            if ($verseIndex !== null) {
+                $prefix = trim($this->extractTextFromItems($item['items'] ?? [], $context));
+                $this->handleVerse($items[$verseIndex], $context, $prefix);
+                $index = $verseIndex;
+
+                continue;
+            }
+
             $itemType = ItemTypeEnum::fromItem($item);
 
             match ($itemType) {
@@ -84,20 +102,54 @@ class ItemProcessor
         }
     }
 
-    public function extractTextFromItems(array $items): string
+    /**
+     * Extracts text from nested items. Only text, char and ref are supported: any other
+     * item with text (e.g. a note or a verse tag inside a char) is reported, never dropped silently.
+     */
+    public function extractTextFromItems(array $items, ParsingContext $context): string
     {
         $parts = [];
         foreach ($items as $item) {
-            if (($item['type'] ?? '') === 'text') {
-                $parts[] = $item['text'] ?? '';
-            }
             $name = $item['name'] ?? '';
-            if (($name === 'char' || $name === 'ref') && ($item['type'] ?? '') === 'tag') {
-                $parts[] = $this->extractTextFromItems($item['items'] ?? []);
+            $type = $item['type'] ?? '';
+
+            if ($type === 'text') {
+                $parts[] = $item['text'] ?? '';
+
+                continue;
+            }
+
+            if (($name === 'char' || $name === 'ref') && $type === 'tag') {
+                $parts[] = $this->extractTextFromItems($item['items'] ?? [], $context);
+
+                continue;
+            }
+
+            if ($this->hasText([$item])) {
+                $this->warnings->add('ApiBibleContentParser: unhandled nested item skipped (content may be lost).', [
+                    'context' => $context->getContextKey(),
+                    'paragraph_style' => $context->paragraphStyle,
+                    'item_name' => $name,
+                    'item_type' => $type,
+                ]);
             }
         }
 
         return implode('', $parts);
+    }
+
+    /**
+     * Whether any item, at any depth and of any type, has visible text.
+     */
+    public function hasText(array $items): bool
+    {
+        foreach ($items as $item) {
+            if (trim((string) ($item['text'] ?? '')) !== '' || $this->hasText($item['items'] ?? [])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -120,7 +172,7 @@ class ItemProcessor
 
                 continue;
             }
-            $result .= $this->extractTextFromItems([$item]);
+            $result .= $this->extractTextFromItems([$item], $context);
         }
 
         return $result;
@@ -215,7 +267,36 @@ class ItemProcessor
         }
     }
 
-    private function handleVerse(array $item, ParsingContext $context): void
+    /**
+     * Returns the index of the verse tag that follows an acrostic letter, skipping the space between them.
+     * Api.Bible attributes both to the previous verse, although the letter introduces the next one.
+     * Null when the item is not an acrostic letter or when the letter is inside the verse itself.
+     *
+     * @param  list<array<string, mixed>>  $items
+     */
+    private function findVerseOpenedByAcrosticLetter(array $items, int $index): ?int
+    {
+        if (ItemTypeEnum::fromItem($items[$index]) !== ItemTypeEnum::CHAR
+            || ($items[$index]['attrs']['style'] ?? '') !== self::ACROSTIC_LETTER_STYLE) {
+            return null;
+        }
+
+        for ($next = $index + 1; $next < count($items); $next++) {
+            $itemType = ItemTypeEnum::fromItem($items[$next]);
+
+            if ($itemType === ItemTypeEnum::VERSE) {
+                return $next;
+            }
+
+            if ($itemType !== ItemTypeEnum::TEXT || trim($items[$next]['text'] ?? '') !== '') {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    private function handleVerse(array $item, ParsingContext $context, string $prefix = ''): void
     {
         $rawNumber = $item['attrs']['number'] ?? null;
         $verseNumber = $rawNumber !== null && $rawNumber !== '' && is_numeric($rawNumber)
@@ -240,6 +321,10 @@ class ItemProcessor
             } else {
                 $this->addTitlesToVerse($flushedTitles, $verseNumber, VerseTitlePositionEnum::START);
             }
+        }
+
+        if ($prefix !== '') {
+            $this->builder->getOrCreate($verseNumber)->prefix = $prefix;
         }
 
         $this->currentVerseNumber = $verseNumber;
@@ -349,7 +434,7 @@ class ItemProcessor
             $this->maybePrependParagraphBreak($verseData, $this->currentVerseNumber, $context);
             $this->verseReceivedContentThisPara[$this->currentVerseNumber] = true;
 
-            $text = $this->extractTextFromItems($item['items'] ?? []);
+            $text = $this->extractTextFromItems($item['items'] ?? [], $context);
             if ($text !== '') {
                 $verseData->appendText($text);
                 $this->lastVerseInParagraph = $this->currentVerseNumber;
@@ -360,7 +445,7 @@ class ItemProcessor
             return;
         }
 
-        $skippedText = $this->extractTextFromItems($item['items'] ?? []);
+        $skippedText = $this->extractTextFromItems($item['items'] ?? [], $context);
         if ($skippedText !== '') {
             $reason = $context->isChapterLabel
                 ? 'character content in chapter label paragraph (not inside a note)'
@@ -410,11 +495,11 @@ class ItemProcessor
         foreach ($noteItems as $item) {
             if (($item['name'] ?? '') === 'char' && ($item['type'] ?? '') === 'tag') {
                 $style = $item['attrs']['style'] ?? '';
-                $text = $this->extractTextFromItems($item['items'] ?? []);
+                $text = $this->extractTextFromItems($item['items'] ?? [], $context);
 
                 if (in_array($style, self::NOTE_CONTENT_STYLES, true)) {
                     $result .= $text;
-                } elseif ($text !== '') {
+                } elseif ($text !== '' && $style !== self::NOTE_ORIGIN_STYLE) {
                     $this->warnings->add('ApiBibleContentParser: note char style not used for reference text (add to NOTE_CONTENT_STYLES if needed).', [
                         'context' => $context->getContextKey(),
                         'char_style' => $style,
@@ -432,7 +517,7 @@ class ItemProcessor
                 continue;
             }
 
-            $skippedText = $this->extractTextFromItems($item['items'] ?? []);
+            $skippedText = $this->extractTextFromItems($item['items'] ?? [], $context);
             if ($skippedText !== '') {
                 $this->warnings->add('ApiBibleContentParser: note content skipped (not a char tag; add handling if needed).', [
                     'context' => $context->getContextKey(),

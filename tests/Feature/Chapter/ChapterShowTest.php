@@ -35,7 +35,7 @@ describe('Chapter Show', function () {
         $response->assertJsonStructure([
             'number',
             'book' => ['name', 'abbreviation'],
-            'verses' => [['number', 'text', 'titles', 'references']],
+            'verses' => [['number', 'prefix', 'text', 'titles', 'references']],
         ]);
         $response->assertJsonPath('number', 1);
         $response->assertJsonPath('book.name', BookAbbreviationEnum::GEN->value);
