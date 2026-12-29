@@ -1103,6 +1103,21 @@ describe('ApiBibleContentParser', function () {
             expect($verses->first()->references->first()->text)->toBe('muitas vezes: Mt 9.6');
             $log->shouldNotHaveReceived('warning');
         });
+
+        it('keeps scripture quotations (xq) of cross references without warning', function () use ($text, $tag, $verse) {
+            $log = Log::spy();
+            $note = $tag('note', 'x', [
+                $tag('char', 'xo', [$text('4.20 ')]),
+                $tag('char', 'xt', [$text('Gn 33.20 ')]),
+                $tag('char', 'xq', [$text('(?) ')]),
+                $tag('char', 'xt', [$text('cp. Jo 4.12')]),
+            ]);
+
+            $verses = app(ApiBibleContentParser::class)->parse([$tag('para', 'p', [$verse, $text('Base'), $note])], 'GEN', '1', 'DEV');
+
+            expect($verses->first()->references->first()->text)->toBe('Gn 33.20 (?) cp. Jo 4.12');
+            $log->shouldNotHaveReceived('warning');
+        });
     });
 
     describe('grouped verses and tables', function () {

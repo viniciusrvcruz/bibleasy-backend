@@ -18,7 +18,7 @@ class ItemProcessor
 {
     private const array NOTE_STYLES = ['f', 'fe', 'x', 'ef', 'ex'];
 
-    private const array NOTE_CONTENT_STYLES = ['ft', 'fqa', 'xt', 'fr', 'fq', 'fv', 'fk', 'xk'];
+    private const array NOTE_CONTENT_STYLES = ['ft', 'fqa', 'xt', 'fr', 'fq', 'fv', 'fk', 'xk', 'xq'];
 
     /** Verse where a cross reference is (e.g. "5.4"). Redundant next to the verse, and also dropped by the USFM import. */
     private const string NOTE_ORIGIN_STYLE = 'xo';
