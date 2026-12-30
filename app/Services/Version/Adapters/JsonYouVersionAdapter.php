@@ -50,6 +50,9 @@ class JsonYouVersionAdapter implements VersionAdapterInterface
         return new VersionDTO($books);
     }
 
+    /**
+     * @param  array<array-key, mixed>  $book
+     */
     private function parseBook(array $book, int $index): BookDTO
     {
         $bookId = $book['id'] ?? null;
@@ -89,6 +92,9 @@ class JsonYouVersionAdapter implements VersionAdapterInterface
         );
     }
 
+    /**
+     * @param  array<array-key, mixed>  $chapter
+     */
     private function parseChapter(array $chapter, int $chapterIndex, string $bookTitle): ChapterDTO
     {
         $chapterId = $chapter['id'] ?? null;
@@ -117,6 +123,8 @@ class JsonYouVersionAdapter implements VersionAdapterInterface
 
     /**
      * Parse verse from YouVersion format (no text content, only structure)
+     *
+     * @param  array<array-key, mixed>  $verse
      */
     private function parseVerse(array $verse, int $verseIndex, int $chapterId, string $bookTitle): VerseDTO
     {

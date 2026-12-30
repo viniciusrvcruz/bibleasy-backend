@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
 
+/**
+ * @param  array<int, string>  $chapterNumbers
+ * @return array<string, mixed>
+ */
 function apiBibleBook(string $id, string $name, array $chapterNumbers): array
 {
     return [
@@ -18,6 +22,10 @@ function apiBibleBook(string $id, string $name, array $chapterNumbers): array
     ];
 }
 
+/**
+ * @param  array<int, string>  $verseIds
+ * @return array<string, mixed>
+ */
 function apiBiblePassage(string $id, array $verseIds): array
 {
     return ['data' => [

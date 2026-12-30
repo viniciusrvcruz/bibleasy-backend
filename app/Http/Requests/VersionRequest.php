@@ -12,6 +12,9 @@ use Illuminate\Validation\Rule;
 
 class VersionRequest extends FormRequest
 {
+    /**
+     * @return array<string, array<int, mixed>>
+     */
     public function rules(): array
     {
         $isStore = $this->isMethod('post');

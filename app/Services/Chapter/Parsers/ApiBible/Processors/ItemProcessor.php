@@ -77,6 +77,9 @@ class ItemProcessor
         }
     }
 
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
     public function processItems(array $items, ParsingContext $context): void
     {
         $this->verseReceivedContentThisPara = [];
@@ -109,6 +112,8 @@ class ItemProcessor
     /**
      * Extracts text from nested items. Only text, char and ref are supported: any other
      * item with text (e.g. a note or a verse tag inside a char) is reported, never dropped silently.
+     *
+     * @param  array<int, array<string, mixed>>  $items
      */
     public function extractTextFromItems(array $items, ParsingContext $context): string
     {
@@ -144,6 +149,8 @@ class ItemProcessor
 
     /**
      * Whether any item, at any depth and of any type, has visible text.
+     *
+     * @param  array<int, array<string, mixed>>  $items
      */
     public function hasText(array $items): bool
     {
@@ -159,6 +166,8 @@ class ItemProcessor
     /**
      * Builds section/reference title text from items, processing notes as placeholders (e.g. {{1}})
      * and adding the note content as references to the verse indicated by the note's verseId.
+     *
+     * @param  array<int, array<string, mixed>>  $items
      */
     public function buildTitleTextWithNotePlaceholders(array $items, ParsingContext $context): string
     {
@@ -185,6 +194,8 @@ class ItemProcessor
     /**
      * Processes a note item inside a title paragraph: adds the reference to the verse from note's verseId,
      * returns the placeholder string (e.g. "{{1}}") to be inserted in the title text.
+     *
+     * @param  array<string, mixed>  $noteItem
      */
     public function processNoteForTitle(array $noteItem, ParsingContext $context): ?string
     {
@@ -290,6 +301,8 @@ class ItemProcessor
 
     /**
      * Adds titles to the given verse with the specified position (start or end of verse).
+     *
+     * @param  array<VerseTitleDTO>  $titles
      */
     public function addTitlesToVerse(array $titles, int $verseNumber, VerseTitlePositionEnum $position): void
     {
@@ -328,6 +341,9 @@ class ItemProcessor
         return null;
     }
 
+    /**
+     * @param  array<string, mixed>  $item
+     */
     private function handleVerse(array $item, ParsingContext $context, string $prefix = ''): void
     {
         $rawNumber = $item['attrs']['number'] ?? null;
@@ -366,6 +382,9 @@ class ItemProcessor
         $this->currentVerseNumber = $verseNumber;
     }
 
+    /**
+     * @param  array<string, mixed>  $item
+     */
     private function handleText(array $item, ParsingContext $context): void
     {
         $verseId = $item['attrs']['verseId'] ?? null;
@@ -409,6 +428,9 @@ class ItemProcessor
         $this->lastVerseInParagraph = $verseNumber;
     }
 
+    /**
+     * @param  array<string, mixed>  $item
+     */
     private function handleNote(array $item, ParsingContext $context): void
     {
         $verseId = $item['attrs']['verseId'] ?? null;
@@ -463,6 +485,9 @@ class ItemProcessor
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $item
+     */
     private function handleChar(array $item, ParsingContext $context): void
     {
         if (! $context->isChapterLabel && $this->currentVerseNumber !== null) {
@@ -496,6 +521,9 @@ class ItemProcessor
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $item
+     */
     private function handleUnknown(array $item, ParsingContext $context): void
     {
         $itemName = $item['name'] ?? '(no name)';
@@ -525,6 +553,9 @@ class ItemProcessor
         ]);
     }
 
+    /**
+     * @param  array<int, array<string, mixed>>  $noteItems
+     */
     private function extractNoteText(array $noteItems, ParsingContext $context): string
     {
         $result = '';

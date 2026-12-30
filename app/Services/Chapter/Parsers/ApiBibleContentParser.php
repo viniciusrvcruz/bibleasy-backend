@@ -36,6 +36,7 @@ class ApiBibleContentParser
     }
 
     /**
+     * @param  array<int, array<string, mixed>>  $content
      * @return Collection<int, VerseResponseDTO>
      */
     public function parse(array $content, string $bookId, string $chapterNumber, string $versionAbbreviation): Collection
