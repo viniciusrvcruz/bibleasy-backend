@@ -624,7 +624,7 @@ class ItemProcessor
         return is_numeric($num) ? (int) $num : null;
     }
 
-    private function maybePrependParagraphBreak(object $verseData, int $verseNumber, ParsingContext $context): void
+    private function maybePrependParagraphBreak(VerseBuilder $verseData, int $verseNumber, ParsingContext $context): void
     {
         if (! $context->isParagraphBreak || ! $verseData->hasContent()) {
             return;
