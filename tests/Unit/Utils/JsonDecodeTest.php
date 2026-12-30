@@ -18,10 +18,7 @@ describe('JsonDecode', function () {
 
         $result = JsonDecode::toArray($json);
 
-        expect($result)->toBeArray()
-            ->and($result)->toHaveKey('books')
-            ->and($result['books'])->toHaveCount(1)
-            ->and($result['books'][0]['id'])->toBe('GEN');
+        expect($result)->toBe(['books' => [['id' => 'GEN', 'title' => 'Gênesis']]]);
     });
 
     it('strips UTF-8 BOM from content', function () {

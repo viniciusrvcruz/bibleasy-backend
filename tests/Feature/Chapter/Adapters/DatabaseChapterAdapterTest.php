@@ -33,12 +33,12 @@ describe('DatabaseChapterAdapter', function () {
             ->and($dto->bookName)->toBe('Gênesis')
             ->and($dto->bookAbbreviation)->toBe(BookAbbreviationEnum::GEN)
             ->and($dto->verses)->toHaveCount(1)
-            ->and($dto->verses->first()->number)->toBe(1)
-            ->and($dto->verses->first()->text)->toContain('{{1}}')
-            ->and($dto->verses->first()->titles)->toHaveCount(0)
-            ->and($dto->verses->first()->references)->toHaveCount(1)
-            ->and($dto->verses->first()->references->first()->slug)->toBe('1')
-            ->and($dto->verses->first()->references->first()->text)->toBe('Ou "céus".');
+            ->and($dto->verses->firstOrFail()->number)->toBe(1)
+            ->and($dto->verses->firstOrFail()->text)->toContain('{{1}}')
+            ->and($dto->verses->firstOrFail()->titles)->toHaveCount(0)
+            ->and($dto->verses->firstOrFail()->references)->toHaveCount(1)
+            ->and($dto->verses->firstOrFail()->references->firstOrFail()->slug)->toBe('1')
+            ->and($dto->verses->firstOrFail()->references->firstOrFail()->text)->toBe('Ou "céus".');
     });
 
     it('returns empty titles for database source', function () {
@@ -50,6 +50,6 @@ describe('DatabaseChapterAdapter', function () {
         $adapter = app(DatabaseChapterAdapter::class);
         $dto = $adapter->getChapter($version, BookAbbreviationEnum::PSA, $chapter->number);
 
-        expect($dto->verses->first()->titles)->toHaveCount(0);
+        expect($dto->verses->firstOrFail()->titles)->toHaveCount(0);
     });
 });

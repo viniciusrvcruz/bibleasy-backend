@@ -46,7 +46,7 @@ class UsfmReferenceProcessor
         }
 
         // Clean up extra spaces
-        $text = preg_replace('/\s+/', ' ', $text);
+        $text = UsfmRegex::replace('/\s+/', ' ', $text);
 
         return [$references, trim($text)];
     }
@@ -70,7 +70,7 @@ class UsfmReferenceProcessor
         // Pattern to match note markers: \noteType + \refMarker REF \textMarker TEXT \noteType*
         $pattern = $this->buildNoteMarkerPattern($noteType, $refMarker, $textMarker);
 
-        return preg_replace_callback($pattern, function (array $match) use (&$references, &$index) {
+        return UsfmRegex::replaceCallback($pattern, function (array $match) use (&$references, &$index) {
             $referenceText = $this->extractAndCleanReferenceText($match[2] ?? '');
 
             if (empty($referenceText)) {
@@ -94,7 +94,7 @@ class UsfmReferenceProcessor
         $index = $startIndex;
         $pattern = '/\\\\rq\s+(.*?)\\\\rq\*/s';
 
-        return preg_replace_callback($pattern, function (array $match) use (&$references, &$index) {
+        return UsfmRegex::replaceCallback($pattern, function (array $match) use (&$references, &$index) {
             $referenceText = $this->extractAndCleanReferenceText($match[1]);
 
             if (empty($referenceText)) {
@@ -114,10 +114,10 @@ class UsfmReferenceProcessor
             $escapedNoteType = preg_quote($noteType, '/');
 
             // Remove complete note markers: \noteType ... \noteType*
-            $text = preg_replace('/\\\\'.$escapedNoteType.'[^*]*\\\\'.$escapedNoteType.'\*/', '', $text);
+            $text = UsfmRegex::replace('/\\\\'.$escapedNoteType.'[^*]*\\\\'.$escapedNoteType.'\*/', '', $text);
 
             // Remove incomplete note markers: \noteType (without closing)
-            $text = preg_replace('/\\\\'.$escapedNoteType.'[^\s]*/', '', $text);
+            $text = UsfmRegex::replace('/\\\\'.$escapedNoteType.'[^\s]*/', '', $text);
         }
 
         return $text;

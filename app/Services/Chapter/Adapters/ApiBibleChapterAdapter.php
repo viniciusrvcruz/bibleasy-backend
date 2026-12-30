@@ -39,6 +39,10 @@ class ApiBibleChapterAdapter extends AbstractCachedChapterAdapter
 
         $externalId = $version->external_version_id;
 
+        if ($externalId === null) {
+            throw ChapterSourceException::externalApiError("Version {$version->id} has no Api.Bible ID.");
+        }
+
         $baseUrl = rtrim((string) config('services.api_bible.base_url'), '/');
         $key = config('services.api_bible.key');
 
