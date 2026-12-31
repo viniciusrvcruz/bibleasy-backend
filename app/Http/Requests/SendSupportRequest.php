@@ -12,6 +12,9 @@ use Illuminate\Validation\Rules\File;
 
 class SendSupportRequest extends FormRequest
 {
+    /**
+     * @return array<string, array<int, mixed>>
+     */
     public function rules(): array
     {
         return [
@@ -58,7 +61,7 @@ class SendSupportRequest extends FormRequest
     public function toDTO(): SendSupportDTO
     {
         return new SendSupportDTO(
-            type: $this->enum('type', SupportTypeEnum::class),
+            type: SupportTypeEnum::from($this->string('type')->toString()),
             description: $this->input('description'),
             files: $this->file('files', []),
             userAgent: $this->userAgent() ?? '',

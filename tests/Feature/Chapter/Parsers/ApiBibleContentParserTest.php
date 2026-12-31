@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\VerseTitlePositionEnum;
 use App\Enums\VerseTitleTypeEnum;
 use App\Services\Chapter\Parsers\ApiBibleContentParser;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 
 describe('ApiBibleContentParser', function () {
@@ -60,15 +61,15 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'PSA', '119', 'DEV');
 
         expect($verses)->toHaveCount(1);
-        $v1 = $verses->first();
+        $v1 = $verses->firstOrFail();
         expect($v1->number)->toBe(1)
             ->and($v1->titles)->toHaveCount(1)
-            ->and($v1->titles->first()->text)->toBe('Álef')
-            ->and($v1->titles->first()->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v1->titles->first()->position)->toBe(VerseTitlePositionEnum::START)
+            ->and($v1->titles->firstOrFail()->text)->toBe('Álef')
+            ->and($v1->titles->firstOrFail()->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v1->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::START)
             ->and($v1->references)->toHaveCount(1)
-            ->and($v1->references->first()->slug)->toBe('1')
-            ->and($v1->references->first()->text)->toContain('poema organizado')
+            ->and($v1->references->firstOrFail()->slug)->toBe('1')
+            ->and($v1->references->firstOrFail()->text)->toContain('poema organizado')
             ->and($v1->text)->toStartWith('{{1}}')
             ->and($v1->text)->toContain('Como são felizes os que andam');
     });
@@ -97,9 +98,9 @@ describe('ApiBibleContentParser', function () {
         $parser = app(ApiBibleContentParser::class);
         $verses = $parser->parse($content, 'PSA', '119', 'DEV');
 
-        expect($verses->first()->text)->toContain("\n")
-            ->and($verses->first()->text)->toContain('First line')
-            ->and($verses->first()->text)->toContain('Second line');
+        expect($verses->firstOrFail()->text)->toContain("\n")
+            ->and($verses->firstOrFail()->text)->toContain('First line')
+            ->and($verses->firstOrFail()->text)->toContain('Second line');
     });
 
     it('extracts note inside section title and adds placeholder to title and reference to verse', function () {
@@ -141,15 +142,15 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'PSA', '120', 'DEV');
 
         expect($verses)->toHaveCount(1);
-        $v1 = $verses->first();
+        $v1 = $verses->firstOrFail();
         expect($v1->number)->toBe(1)
             ->and($v1->titles)->toHaveCount(1)
-            ->and($v1->titles->first()->text)->toBe('Cântico {{1}} de peregrinação.')
-            ->and($v1->titles->first()->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v1->titles->first()->position)->toBe(VerseTitlePositionEnum::START)
+            ->and($v1->titles->firstOrFail()->text)->toBe('Cântico {{1}} de peregrinação.')
+            ->and($v1->titles->firstOrFail()->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v1->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::START)
             ->and($v1->references)->toHaveCount(1)
-            ->and($v1->references->first()->slug)->toBe('1')
-            ->and($v1->references->first()->text)->toBe('Ou dos Degraus; também nos Sal 121.1 a Sal 134.1.')
+            ->and($v1->references->firstOrFail()->slug)->toBe('1')
+            ->and($v1->references->firstOrFail()->text)->toBe('Ou dos Degraus; também nos Sal 121.1 a Sal 134.1.')
             ->and($v1->text)->toContain('Na minha angústia clamei ao Senhor.');
     });
 
@@ -192,10 +193,10 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'MRK', '5', 'NVI');
 
         expect($verses)->toHaveCount(1);
-        $v = $verses->first();
+        $v = $verses->firstOrFail();
         expect($v->number)->toBe(34)
             ->and($v->references)->toHaveCount(1)
-            ->and($v->references->first()->text)->toBe('5.34  Ou a salvou!')
+            ->and($v->references->firstOrFail()->text)->toBe('5.34  Ou a salvou!')
             ->and($v->text)->toContain('curou!{{1}} Vá em paz.');
     });
 
@@ -230,9 +231,9 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'PSA', '119', 'DEV');
 
         expect($verses)->toHaveCount(1);
-        $v = $verses->first();
+        $v = $verses->firstOrFail();
         expect($v->number)->toBe(109)
-            ->and($v->references->first()->text)->toBe('Hebraico: em minhas mãos.')
+            ->and($v->references->firstOrFail()->text)->toBe('Hebraico: em minhas mãos.')
             ->and($v->text)->toContain('perigo{{1}}, mas');
     });
 
@@ -268,8 +269,8 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'TST', '1', 'DEV');
 
         expect($verses)->toHaveCount(2);
-        $v1 = $verses->get(0);
-        $v2 = $verses->get(1);
+        $v1 = $verses[0];
+        $v2 = $verses[1];
         expect($v1->text)->toEndWith("\n\n")
             ->and($v1->text)->toContain('First verse line.')
             ->and($v2->text)->toContain('Second verse after blank.');
@@ -279,7 +280,7 @@ describe('ApiBibleContentParser', function () {
         $log = Log::spy();
 
         $path = dirname(__DIR__, 3).'/Fixtures/api_bible_chapter_content.json';
-        $json = json_decode(file_get_contents($path), true);
+        $json = File::json($path);
         $content = $json['data']['content'];
 
         $parser = app(ApiBibleContentParser::class);
@@ -291,64 +292,64 @@ describe('ApiBibleContentParser', function () {
         expect($verses)->toHaveCount(10);
 
         // Verse 1: book main title (mt) is skipped; section title (s1) with note placeholder, reference title (r), chapter-label note (ref_prefix), text, inline footnote; titles before first verse have position start
-        $v1 = $verses->get(0);
+        $v1 = $verses[0];
         expect($v1->number)->toBe(1)
             ->and($v1->text)->not->toContain('Livro fixture')
             ->and($v1->titles)->toHaveCount(2)
-            ->and($v1->titles->get(0)->text)->toBe('Titulo secao {{2}} fixture')
-            ->and($v1->titles->get(0)->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v1->titles->get(0)->position)->toBe(VerseTitlePositionEnum::START)
-            ->and($v1->titles->get(1)->text)->toBe('Titulo referencia fixture')
-            ->and($v1->titles->get(1)->type)->toBe(VerseTitleTypeEnum::REFERENCE)
-            ->and($v1->titles->get(1)->position)->toBe(VerseTitlePositionEnum::START)
+            ->and($v1->titles[0]->text)->toBe('Titulo secao {{2}} fixture')
+            ->and($v1->titles[0]->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v1->titles[0]->position)->toBe(VerseTitlePositionEnum::START)
+            ->and($v1->titles[1]->text)->toBe('Titulo referencia fixture')
+            ->and($v1->titles[1]->type)->toBe(VerseTitleTypeEnum::REFERENCE)
+            ->and($v1->titles[1]->position)->toBe(VerseTitlePositionEnum::START)
             ->and($v1->text)->toStartWith('{{1}}')
             ->and($v1->text)->toContain('Texto verso um corpo principal')
             ->and($v1->text)->toContain('{{3}}')
             ->and($v1->references)->toHaveCount(3)
-            ->and($v1->references->get(0)->slug)->toBe('1')
-            ->and($v1->references->get(0)->text)->toContain('Nota sintética no cl')
-            ->and($v1->references->get(1)->slug)->toBe('2')
-            ->and($v1->references->get(1)->text)->toBe('Nota dentro do titulo de secao.')
-            ->and($v1->references->get(2)->slug)->toBe('3')
-            ->and($v1->references->get(2)->text)->toContain('Variante alternativa sintetica');
+            ->and($v1->references[0]->slug)->toBe('1')
+            ->and($v1->references[0]->text)->toContain('Nota sintética no cl')
+            ->and($v1->references[1]->slug)->toBe('2')
+            ->and($v1->references[1]->text)->toBe('Nota dentro do titulo de secao.')
+            ->and($v1->references[2]->slug)->toBe('3')
+            ->and($v1->references[2]->text)->toContain('Variante alternativa sintetica');
 
         // Verse 2: text + cross-reference note (style x); note with direct text node (char + text + char); qa "Interlúdio" + note after verse -> title on verse 2 with position end; blank para (b) after adds extra newline
-        $v2 = $verses->get(1);
+        $v2 = $verses[1];
         expect($v2->number)->toBe(2)
             ->and($v2->titles)->toHaveCount(1)
-            ->and($v2->titles->get(0)->text)->toBe('Interlúdio{{3}}')
-            ->and($v2->titles->get(0)->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v2->titles->get(0)->position)->toBe(VerseTitlePositionEnum::END)
+            ->and($v2->titles[0]->text)->toBe('Interlúdio{{3}}')
+            ->and($v2->titles[0]->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v2->titles[0]->position)->toBe(VerseTitlePositionEnum::END)
             ->and($v2->text)->toContain('Paragrafo dois lorem ipsum')
             ->and($v2->text)->toContain('{{1}}')
             ->and($v2->text)->toContain('{{2}}')
             ->and($v2->text)->toContain("\n\n")
             ->and($v2->references)->toHaveCount(3)
-            ->and($v2->references->get(0)->text)->toBe('Ref cruzada ficticia Xyz 2.1-3')
-            ->and($v2->references->get(1)->slug)->toBe('2')
-            ->and($v2->references->get(1)->text)->toContain('1.2 ')
-            ->and($v2->references->get(1)->text)->toContain('ou')
-            ->and($v2->references->get(1)->text)->toContain('variante com texto direto na nota.')
-            ->and($v2->references->get(2)->slug)->toBe('3')
-            ->and($v2->references->get(2)->text)->toContain('Selá. Termo musical ou literário');
+            ->and($v2->references[0]->text)->toBe('Ref cruzada ficticia Xyz 2.1-3')
+            ->and($v2->references[1]->slug)->toBe('2')
+            ->and($v2->references[1]->text)->toContain('1.2 ')
+            ->and($v2->references[1]->text)->toContain('ou')
+            ->and($v2->references[1]->text)->toContain('variante com texto direto na nota.')
+            ->and($v2->references[2]->slug)->toBe('3')
+            ->and($v2->references[2]->text)->toContain('Selá. Termo musical ou literário');
 
         // Verses 3, 4, 5: multiple verses in same paragraph; verse 5 has continuation via para with vid
-        $v3 = $verses->get(2);
+        $v3 = $verses[2];
         expect($v3->number)->toBe(3)->and($v3->text)->toContain('Verso tres consectetur');
-        $v4 = $verses->get(3);
+        $v4 = $verses[3];
         expect($v4->number)->toBe(4)->and($v4->text)->toContain('Verso quatro sed do');
-        $v5 = $verses->get(4);
+        $v5 = $verses[4];
         expect($v5->number)->toBe(5)
             ->and($v5->text)->toContain('Verso cinco incididunt')
             ->and($v5->text)->toContain('Continuacao verso cinco et dolore');
 
         // Verse 6: paragraph break (q1 then q2) inserts newline; char (sc) inline text; qa "Interlúdio" (no note) flushed when verse 7 tag is found -> title with position end
-        $v6 = $verses->get(5);
+        $v6 = $verses[5];
         expect($v6->number)->toBe(6)
             ->and($v6->titles)->toHaveCount(1)
-            ->and($v6->titles->get(0)->text)->toBe('Interlúdio')
-            ->and($v6->titles->get(0)->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v6->titles->get(0)->position)->toBe(VerseTitlePositionEnum::END)
+            ->and($v6->titles[0]->text)->toBe('Interlúdio')
+            ->and($v6->titles[0]->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v6->titles[0]->position)->toBe(VerseTitlePositionEnum::END)
             ->and($v6->text)->toContain('Verso seis primeira linha')
             ->and($v6->text)->toContain("\n")
             ->and($v6->text)->toContain('Segunda linha')
@@ -356,32 +357,32 @@ describe('ApiBibleContentParser', function () {
             ->and($v6->text)->toContain('fim do verso seis');
 
         // Verse 7: s1 title with note + sp (speaker) title with note -> both titles and references stay on verse 7 (position end)
-        $v7 = $verses->get(6);
+        $v7 = $verses[6];
         expect($v7->number)->toBe(7)
             ->and($v7->titles)->toHaveCount(2)
-            ->and($v7->titles->get(0)->text)->toBe('Titulo entre versos{{1}}')
-            ->and($v7->titles->get(0)->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v7->titles->get(0)->position)->toBe(VerseTitlePositionEnum::END)
-            ->and($v7->titles->get(1)->text)->toBe('A Amada{{2}}')
-            ->and($v7->titles->get(1)->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v7->titles->get(1)->position)->toBe(VerseTitlePositionEnum::END)
+            ->and($v7->titles[0]->text)->toBe('Titulo entre versos{{1}}')
+            ->and($v7->titles[0]->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v7->titles[0]->position)->toBe(VerseTitlePositionEnum::END)
+            ->and($v7->titles[1]->text)->toBe('A Amada{{2}}')
+            ->and($v7->titles[1]->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v7->titles[1]->position)->toBe(VerseTitlePositionEnum::END)
             ->and($v7->references)->toHaveCount(2)
-            ->and($v7->references->get(0)->slug)->toBe('1')
-            ->and($v7->references->get(0)->text)->toBe('1.8 Nota do titulo com verseId apontando para o proximo verso.')
-            ->and($v7->references->get(1)->slug)->toBe('2')
-            ->and($v7->references->get(1)->text)->toContain('Os subtítulos identificam os interlocutores')
-            ->and($v7->references->get(1)->text)->toContain('não fazem parte do texto original')
+            ->and($v7->references[0]->slug)->toBe('1')
+            ->and($v7->references[0]->text)->toBe('1.8 Nota do titulo com verseId apontando para o proximo verso.')
+            ->and($v7->references[1]->slug)->toBe('2')
+            ->and($v7->references[1]->text)->toContain('Os subtítulos identificam os interlocutores')
+            ->and($v7->references[1]->text)->toContain('não fazem parte do texto original')
             ->and($v7->text)->toContain('Verso sete texto antes do titulo.');
 
         // Verse 8: must have no titles and no references (they belong to verse 7)
-        $v8 = $verses->get(7);
+        $v8 = $verses[7];
         expect($v8->number)->toBe(8)
             ->and($v8->titles)->toHaveCount(0)
             ->and($v8->references)->toHaveCount(0)
             ->and($v8->text)->toContain('Verso oito texto apos o titulo.');
 
         // Verse 9: text with verseId in p, then qm1 with char (tl) + text without verseId, then qm2 texts without verseId (DAN.5 pattern)
-        $v9 = $verses->get(8);
+        $v9 = $verses[8];
         expect($v9->number)->toBe(9)
             ->and($v9->text)->toContain('Significado das palavras:')
             ->and($v9->text)->toContain('Mene')
@@ -390,7 +391,7 @@ describe('ApiBibleContentParser', function () {
             ->and($v9->text)->toContain('e determinou o seu fim.');
 
         // Verse 10: text with verseId in p, then blank para (b), then pi1 with text without verseId (2CH.36 pattern)
-        $v10 = $verses->get(9);
+        $v10 = $verses[9];
         expect($v10->number)->toBe(10)
             ->and($v10->text)->toContain('Assim declaro eu, rei:')
             ->and($v10->text)->toContain('O Senhor deu-me todos os reinos da terra');
@@ -419,10 +420,10 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'TST', '1', 'DEV');
 
         expect($verses)->toHaveCount(1);
-        $v1 = $verses->first();
+        $v1 = $verses->firstOrFail();
         expect($v1->titles)->toHaveCount(1)
-            ->and($v1->titles->first()->text)->toBe('Título antes do verso um')
-            ->and($v1->titles->first()->position)->toBe(VerseTitlePositionEnum::START);
+            ->and($v1->titles->firstOrFail()->text)->toBe('Título antes do verso um')
+            ->and($v1->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::START);
     });
 
     it('assigns position end to section title (qa) that appears after a verse and attaches it to previous verse', function () {
@@ -472,13 +473,13 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'TST', '1', 'DEV');
 
         expect($verses)->toHaveCount(2);
-        $v1 = $verses->get(0);
+        $v1 = $verses[0];
         expect($v1->titles)->toHaveCount(1)
-            ->and($v1->titles->first()->text)->toBe('Interlúdio{{1}}')
-            ->and($v1->titles->first()->position)->toBe(VerseTitlePositionEnum::END)
+            ->and($v1->titles->firstOrFail()->text)->toBe('Interlúdio{{1}}')
+            ->and($v1->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::END)
             ->and($v1->references)->toHaveCount(1)
-            ->and($v1->references->first()->text)->toBe('Nota do interlúdio.');
-        $v2 = $verses->get(1);
+            ->and($v1->references->firstOrFail()->text)->toBe('Nota do interlúdio.');
+        $v2 = $verses[1];
         expect($v2->titles)->toHaveCount(0)
             ->and($v2->text)->toContain('Verso dois.');
     });
@@ -537,18 +538,18 @@ describe('ApiBibleContentParser', function () {
 
         expect($verses)->toHaveCount(2);
 
-        $v1 = $verses->get(0);
+        $v1 = $verses[0];
         expect($v1->number)->toBe(1)
             ->and($v1->titles)->toHaveCount(1)
-            ->and($v1->titles->first()->text)->toBe('A Amada{{1}}')
-            ->and($v1->titles->first()->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v1->titles->first()->position)->toBe(VerseTitlePositionEnum::END)
+            ->and($v1->titles->firstOrFail()->text)->toBe('A Amada{{1}}')
+            ->and($v1->titles->firstOrFail()->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v1->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::END)
             ->and($v1->references)->toHaveCount(1)
-            ->and($v1->references->first()->slug)->toBe('1')
-            ->and($v1->references->first()->text)->toContain('Nota explicativa sobre os interlocutores.')
+            ->and($v1->references->firstOrFail()->slug)->toBe('1')
+            ->and($v1->references->firstOrFail()->text)->toContain('Nota explicativa sobre os interlocutores.')
             ->and($v1->text)->toContain('Cântico dos Cânticos de Salomão.');
 
-        $v2 = $verses->get(1);
+        $v2 = $verses[1];
         expect($v2->number)->toBe(2)
             ->and($v2->titles)->toHaveCount(0)
             ->and($v2->references)->toHaveCount(0)
@@ -580,10 +581,10 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'TST', '1', 'DEV');
 
         expect($verses)->toHaveCount(1);
-        $v1 = $verses->first();
+        $v1 = $verses->firstOrFail();
         expect($v1->titles)->toHaveCount(1)
-            ->and($v1->titles->first()->text)->toBe('Interlúdio')
-            ->and($v1->titles->first()->position)->toBe(VerseTitlePositionEnum::END);
+            ->and($v1->titles->firstOrFail()->text)->toBe('Interlúdio')
+            ->and($v1->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::END);
     });
 
     it('assigns position custom with slug to speaker title (sp) that appears mid-verse', function () {
@@ -635,17 +636,17 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'SNG', '1', 'DEV');
 
         expect($verses)->toHaveCount(1);
-        $v4 = $verses->first();
+        $v4 = $verses->firstOrFail();
         expect($v4->number)->toBe(4)
             ->and($v4->titles)->toHaveCount(2)
-            ->and($v4->titles->get(0)->text)->toBe('As mulheres de Jerusalém')
-            ->and($v4->titles->get(0)->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v4->titles->get(0)->position)->toBe(VerseTitlePositionEnum::CUSTOM)
-            ->and($v4->titles->get(0)->slug)->toBe('1')
-            ->and($v4->titles->get(1)->text)->toBe('A Amada')
-            ->and($v4->titles->get(1)->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v4->titles->get(1)->position)->toBe(VerseTitlePositionEnum::CUSTOM)
-            ->and($v4->titles->get(1)->slug)->toBe('2')
+            ->and($v4->titles[0]->text)->toBe('As mulheres de Jerusalém')
+            ->and($v4->titles[0]->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v4->titles[0]->position)->toBe(VerseTitlePositionEnum::CUSTOM)
+            ->and($v4->titles[0]->slug)->toBe('1')
+            ->and($v4->titles[1]->text)->toBe('A Amada')
+            ->and($v4->titles[1]->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v4->titles[1]->position)->toBe(VerseTitlePositionEnum::CUSTOM)
+            ->and($v4->titles[1]->slug)->toBe('2')
             ->and($v4->text)->toContain('[[1]]')
             ->and($v4->text)->toContain('[[2]]')
             ->and($v4->text)->toContain('Leve-me com você!')
@@ -678,13 +679,13 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'SNG', '1', 'DEV');
 
         expect($verses)->toHaveCount(1);
-        $v2 = $verses->first();
+        $v2 = $verses->firstOrFail();
         expect($v2->number)->toBe(2)
             ->and($v2->titles)->toHaveCount(1)
-            ->and($v2->titles->first()->text)->toBe('A Amada')
-            ->and($v2->titles->first()->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v2->titles->first()->position)->toBe(VerseTitlePositionEnum::START)
-            ->and($v2->titles->first()->slug)->toBeNull()
+            ->and($v2->titles->firstOrFail()->text)->toBe('A Amada')
+            ->and($v2->titles->firstOrFail()->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v2->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::START)
+            ->and($v2->titles->firstOrFail()->slug)->toBeNull()
             ->and($v2->text)->toContain('Ah, se ele me beijasse');
     });
 
@@ -722,15 +723,15 @@ describe('ApiBibleContentParser', function () {
         $verses = $parser->parse($content, 'SNG', '1', 'DEV');
 
         expect($verses)->toHaveCount(2);
-        $v7 = $verses->get(0);
+        $v7 = $verses[0];
         expect($v7->number)->toBe(7)
             ->and($v7->titles)->toHaveCount(1)
-            ->and($v7->titles->first()->text)->toBe('O Amado')
-            ->and($v7->titles->first()->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v7->titles->first()->position)->toBe(VerseTitlePositionEnum::END)
-            ->and($v7->titles->first()->slug)->toBeNull();
+            ->and($v7->titles->firstOrFail()->text)->toBe('O Amado')
+            ->and($v7->titles->firstOrFail()->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v7->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::END)
+            ->and($v7->titles->firstOrFail()->slug)->toBeNull();
 
-        $v8 = $verses->get(1);
+        $v8 = $verses[1];
         expect($v8->number)->toBe(8)
             ->and($v8->titles)->toHaveCount(0);
     });
@@ -795,19 +796,19 @@ describe('ApiBibleContentParser', function () {
 
         expect($verses)->toHaveCount(2);
 
-        $v1 = $verses->get(0);
+        $v1 = $verses[0];
         expect($v1->number)->toBe(1)
             ->and($v1->titles)->toHaveCount(1)
-            ->and($v1->titles->first()->text)->toBe('A Amada{{1}}')
-            ->and($v1->titles->first()->type)->toBe(VerseTitleTypeEnum::SECTION)
-            ->and($v1->titles->first()->position)->toBe(VerseTitlePositionEnum::END)
+            ->and($v1->titles->firstOrFail()->text)->toBe('A Amada{{1}}')
+            ->and($v1->titles->firstOrFail()->type)->toBe(VerseTitleTypeEnum::SECTION)
+            ->and($v1->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::END)
             ->and($v1->references)->toHaveCount(1)
-            ->and($v1->references->first()->slug)->toBe('1')
-            ->and($v1->references->first()->text)->toContain('Os subtítulos identificam os interlocutores')
-            ->and($v1->references->first()->text)->toContain('não fazem parte do texto original')
+            ->and($v1->references->firstOrFail()->slug)->toBe('1')
+            ->and($v1->references->firstOrFail()->text)->toContain('Os subtítulos identificam os interlocutores')
+            ->and($v1->references->firstOrFail()->text)->toContain('não fazem parte do texto original')
             ->and($v1->text)->toContain('Este é o cântico dos cânticos de Salomão.');
 
-        $v2 = $verses->get(1);
+        $v2 = $verses[1];
         expect($v2->number)->toBe(2)
             ->and($v2->titles)->toHaveCount(0)
             ->and($v2->references)->toHaveCount(0)
@@ -908,7 +909,7 @@ describe('ApiBibleContentParser', function () {
 
         expect($verses)->toHaveCount(3);
 
-        $v26 = $verses->get(0);
+        $v26 = $verses[0];
         expect($v26->number)->toBe(26)
             ->and($v26->text)->toContain('"E este é o significado dessas palavras:')
             ->and($v26->text)->toContain('Mene')
@@ -916,13 +917,13 @@ describe('ApiBibleContentParser', function () {
             ->and($v26->text)->toContain('do teu reinado')
             ->and($v26->text)->toContain('e determinou o seu fim.');
 
-        $v27 = $verses->get(1);
+        $v27 = $verses[1];
         expect($v27->number)->toBe(27)
             ->and($v27->text)->toContain('Tequel')
             ->and($v27->text)->toContain(': Foste pesado na balança')
             ->and($v27->text)->toContain('e achado em falta.');
 
-        $v28 = $verses->get(2);
+        $v28 = $verses[2];
         expect($v28->number)->toBe(28)
             ->and($v28->text)->toContain('Peres')
             ->and($v28->text)->toContain(': Teu reino foi dividido')
@@ -964,7 +965,7 @@ describe('ApiBibleContentParser', function () {
 
         expect($verses)->toHaveCount(1);
 
-        $v23 = $verses->first();
+        $v23 = $verses->firstOrFail();
         expect($v23->number)->toBe(23)
             ->and($v23->text)->toContain('"Assim declaro eu, Ciro, rei da Pérsia:')
             ->and($v23->text)->toContain('"O Senhor, o Deus dos céus, deu-me todos os reinos da terra');
@@ -990,15 +991,15 @@ describe('ApiBibleContentParser', function () {
                 ->and($verses[0]->text)->toBe("Como jaz solitária\na cidade outrora populosa!\n")
                 ->and($verses[1]->text)->toBe("Chora amargamente\n")
                 ->and($verses[0]->titles)->toHaveCount(1)
-                ->and($verses[0]->titles->first()->text)->toBe('Jerusalém destruída')
-                ->and($verses[0]->titles->first()->position)->toBe(VerseTitlePositionEnum::START);
+                ->and($verses[0]->titles->firstOrFail()->text)->toBe('Jerusalém destruída')
+                ->and($verses[0]->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::START);
         });
 
         it('keeps the letter in the text when it is inside the verse', function (array $items) use ($para) {
             $verses = app(ApiBibleContentParser::class)->parse([$para('q', $items)], 'PSA', '25', 'DEV');
 
-            expect($verses->first()->prefix)->toBeNull()
-                ->and($verses->first()->text)->toBe("A ti, Senhor\n");
+            expect($verses->firstOrFail()->prefix)->toBeNull()
+                ->and($verses->firstOrFail()->text)->toBe("A ti, Senhor\n");
         })->with([
             'followed by text' => [[$verse('1'), $letter('A', 'PSA.25.1'), $text(' ti, Senhor', 'PSA.25.1')]],
             'at the end of the paragraph' => [[$verse('1'), $text('A ti, ', 'PSA.25.1'), $letter('Senhor', 'PSA.25.1')]],
@@ -1061,14 +1062,14 @@ describe('ApiBibleContentParser', function () {
 
             $verses = app(ApiBibleContentParser::class)->parse([$tag('para', 'ie', []), $base], 'GEN', '1', 'DEV');
 
-            expect($verses->first()->text)->toBe("Base\n");
+            expect($verses->firstOrFail()->text)->toBe("Base\n");
             $log->shouldNotHaveReceived('warning');
         });
 
         it('keeps the text of a blank paragraph (b) that is not blank', function () use ($text, $tag, $base) {
             $verses = app(ApiBibleContentParser::class)->parse([$base, $tag('para', 'b', [$text('Texto')])], 'GEN', '1', 'DEV');
 
-            expect($verses->first()->text)->toBe("Base\nTexto\n");
+            expect($verses->firstOrFail()->text)->toBe("Base\nTexto\n");
         });
 
         it('attaches the last title to the last verse with text', function () use ($text, $tag, $base) {
@@ -1079,15 +1080,15 @@ describe('ApiBibleContentParser', function () {
 
             $verses = app(ApiBibleContentParser::class)->parse([$base, $emptyVerse, $tag('para', 's1', [$text('Título')])], 'GEN', '1', 'DEV');
 
-            expect($verses->first()->titles->pluck('text')->all())->toBe(['Título']);
+            expect($verses->firstOrFail()->titles->pluck('text')->all())->toBe(['Título']);
         });
 
         it('reads section range titles (sr) as reference titles', function () use ($text, $tag, $base) {
             $verses = app(ApiBibleContentParser::class)->parse([$tag('para', 'sr', [$text('Mt 5—7')]), $base], 'GEN', '1', 'DEV');
 
-            expect($verses->first()->text)->toBe("Base\n")
-                ->and($verses->first()->titles->first()->text)->toBe('Mt 5—7')
-                ->and($verses->first()->titles->first()->type)->toBe(VerseTitleTypeEnum::REFERENCE);
+            expect($verses->firstOrFail()->text)->toBe("Base\n")
+                ->and($verses->firstOrFail()->titles->firstOrFail()->text)->toBe('Mt 5—7')
+                ->and($verses->firstOrFail()->titles->firstOrFail()->type)->toBe(VerseTitleTypeEnum::REFERENCE);
         });
 
         it('keeps note keywords and ignores the note origin without warning', function () use ($text, $tag, $verse) {
@@ -1100,7 +1101,7 @@ describe('ApiBibleContentParser', function () {
 
             $verses = app(ApiBibleContentParser::class)->parse([$tag('para', 'p', [$verse, $text('Base'), $note])], 'GEN', '1', 'DEV');
 
-            expect($verses->first()->references->first()->text)->toBe('muitas vezes: Mt 9.6');
+            expect($verses->firstOrFail()->references->firstOrFail()->text)->toBe('muitas vezes: Mt 9.6');
             $log->shouldNotHaveReceived('warning');
         });
 
@@ -1115,7 +1116,7 @@ describe('ApiBibleContentParser', function () {
 
             $verses = app(ApiBibleContentParser::class)->parse([$tag('para', 'p', [$verse, $text('Base'), $note])], 'GEN', '1', 'DEV');
 
-            expect($verses->first()->references->first()->text)->toBe('Gn 33.20 (?) cp. Jo 4.12');
+            expect($verses->firstOrFail()->references->firstOrFail()->text)->toBe('Gn 33.20 (?) cp. Jo 4.12');
             $log->shouldNotHaveReceived('warning');
         });
     });
@@ -1168,10 +1169,10 @@ describe('ApiBibleContentParser', function () {
 
             expect($verses[0]->text)->toBe("São estes os nomes:\n\n[[1]]Rúben: Elisur{{1}}\nSelumiel\n")
                 ->and($verses[0]->titles)->toHaveCount(1)
-                ->and($verses[0]->titles->first()->text)->toBe('Tribo: Chefe')
-                ->and($verses[0]->titles->first()->type)->toBe(VerseTitleTypeEnum::TABLE_HEADER)
-                ->and($verses[0]->titles->first()->position)->toBe(VerseTitlePositionEnum::CUSTOM)
-                ->and($verses[0]->titles->first()->slug)->toBe('1')
+                ->and($verses[0]->titles->firstOrFail()->text)->toBe('Tribo: Chefe')
+                ->and($verses[0]->titles->firstOrFail()->type)->toBe(VerseTitleTypeEnum::TABLE_HEADER)
+                ->and($verses[0]->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::CUSTOM)
+                ->and($verses[0]->titles->firstOrFail()->slug)->toBe('1')
                 ->and($verses[0]->references->pluck('text')->all())->toBe(['Ou Eliasur.'])
                 ->and($verses[1]->text)->toBe("Então reuniram o povo.\n");
             $log->shouldNotHaveReceived('warning');
@@ -1187,9 +1188,9 @@ describe('ApiBibleContentParser', function () {
                 $tag('table', '', [$row('th1', [$text('Tribo ', $block)], [$text('Chefe', $block), $note]), $row('tc1', [$text('Rúben', $block)])]),
             ], 'NUM', '1', 'DEV');
 
-            expect($verses->first()->text)->toBe("Nomes:\n[[1]]Rúben\n")
-                ->and($verses->first()->titles->first()->text)->toBe('Tribo: Chefe{{1}}')
-                ->and($verses->first()->references->pluck('text')->all())->toBe(['Ou líder.']);
+            expect($verses->firstOrFail()->text)->toBe("Nomes:\n[[1]]Rúben\n")
+                ->and($verses->firstOrFail()->titles->firstOrFail()->text)->toBe('Tribo: Chefe{{1}}')
+                ->and($verses->firstOrFail()->references->pluck('text')->all())->toBe(['Ou líder.']);
         });
 
         it('places a section title above the table header that follows it', function () use ($block, $text, $verse, $tag, $row) {
@@ -1199,8 +1200,8 @@ describe('ApiBibleContentParser', function () {
                 $tag('table', '', [$row('th1', [$text('Tribo', $block)]), $row('tc1', [$text('Rúben', $block)])]),
             ], 'NUM', '1', 'DEV');
 
-            expect($verses->first()->text)->toBe("Nomes:\n\n[[1]]\n[[2]]Rúben\n")
-                ->and($verses->first()->titles->pluck('text')->all())->toBe(['Os chefes', 'Tribo']);
+            expect($verses->firstOrFail()->text)->toBe("Nomes:\n\n[[1]]\n[[2]]Rúben\n")
+                ->and($verses->firstOrFail()->titles->pluck('text')->all())->toBe(['Os chefes', 'Tribo']);
         });
 
         it('shows a table header that comes before the first verse as its title', function () use ($text, $verse, $tag, $row) {
@@ -1208,9 +1209,9 @@ describe('ApiBibleContentParser', function () {
                 $tag('table', '', [$row('th1', [$text('Tribo', 'NUM.1.1')]), $row('tc1', [$verse('1'), $text('Rúben', 'NUM.1.1')])]),
             ], 'NUM', '1', 'DEV');
 
-            expect($verses->first()->text)->toBe("Rúben\n")
-                ->and($verses->first()->titles->first()->text)->toBe('Tribo')
-                ->and($verses->first()->titles->first()->position)->toBe(VerseTitlePositionEnum::START);
+            expect($verses->firstOrFail()->text)->toBe("Rúben\n")
+                ->and($verses->firstOrFail()->titles->firstOrFail()->text)->toBe('Tribo')
+                ->and($verses->firstOrFail()->titles->firstOrFail()->position)->toBe(VerseTitlePositionEnum::START);
         });
 
         it('reads a header row that opens a verse as text', function () use ($text, $verse, $tag, $row) {
@@ -1220,8 +1221,8 @@ describe('ApiBibleContentParser', function () {
             ], 'NUM', '1', 'DEV');
 
             expect($verses->pluck('number')->all())->toBe([4, 5])
-                ->and($verses->last()->text)->toBe("Tribo: Chefe\n")
-                ->and($verses->last()->titles)->toBeEmpty();
+                ->and($verses[1]->text)->toBe("Tribo: Chefe\n")
+                ->and($verses[1]->titles)->toBeEmpty();
         });
     });
 });

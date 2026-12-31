@@ -62,18 +62,14 @@ class VersionImporter
             ->get()
             ->keyBy('number');
 
-        // Filter verses that have references
-        $versesWithReferences = $chapterDTO->verses->filter(fn (VerseDTO $verseDTO) => $verses->has($verseDTO->number) && $verseDTO->references->isNotEmpty()
-        );
-
-        if ($versesWithReferences->isEmpty()) {
-            return;
-        }
-
         $referencesToInsert = [];
 
-        foreach ($versesWithReferences as $verseDTO) {
+        foreach ($chapterDTO->verses as $verseDTO) {
             $verse = $verses->get($verseDTO->number);
+
+            if ($verse === null) {
+                continue;
+            }
 
             foreach ($verseDTO->references as $referenceDTO) {
                 $referencesToInsert[] = [

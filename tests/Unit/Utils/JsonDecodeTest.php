@@ -6,7 +6,7 @@ use App\Utils\JsonDecode;
 
 describe('JsonDecode', function () {
     it('decodes valid json array to array', function () {
-        $json = json_encode(['key' => 'value', 'nested' => [1, 2]]);
+        $json = json_encode(['key' => 'value', 'nested' => [1, 2]], JSON_THROW_ON_ERROR);
 
         $result = JsonDecode::toArray($json);
 
@@ -14,19 +14,16 @@ describe('JsonDecode', function () {
     });
 
     it('decodes valid json object to associative array', function () {
-        $json = json_encode(['books' => [['id' => 'GEN', 'title' => 'Gênesis']]]);
+        $json = json_encode(['books' => [['id' => 'GEN', 'title' => 'Gênesis']]], JSON_THROW_ON_ERROR);
 
         $result = JsonDecode::toArray($json);
 
-        expect($result)->toBeArray()
-            ->and($result)->toHaveKey('books')
-            ->and($result['books'])->toHaveCount(1)
-            ->and($result['books'][0]['id'])->toBe('GEN');
+        expect($result)->toBe(['books' => [['id' => 'GEN', 'title' => 'Gênesis']]]);
     });
 
     it('strips UTF-8 BOM from content', function () {
         $bom = pack('H*', 'EFBBBF');
-        $json = $bom.json_encode(['data' => true]);
+        $json = $bom.json_encode(['data' => true], JSON_THROW_ON_ERROR);
 
         $result = JsonDecode::toArray($json);
 

@@ -12,6 +12,9 @@ enum ItemTypeEnum
     case TEXT;
     case UNKNOWN;
 
+    /**
+     * @param  array<string, mixed>  $item
+     */
     public static function fromItem(array $item): self
     {
         $name = $item['name'] ?? '';

@@ -40,6 +40,9 @@ class ParagraphProcessor
         private readonly WarningCollector $warnings
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $paragraph
+     */
     public function process(array $paragraph, ParsingContext $baseContext): void
     {
         if (($paragraph['name'] ?? '') === 'table' && ($paragraph['type'] ?? '') === 'tag') {
@@ -124,6 +127,8 @@ class ParagraphProcessor
     /**
      * Reads each table row as a line of the verse, with its cells separated by a colon
      * (e.g. "Rúben: Elisur, filho de Sedeur"). Header rows become titles inside the verse.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
      */
     private function processTable(array $rows, ParsingContext $baseContext): void
     {
@@ -199,6 +204,9 @@ class ParagraphProcessor
         return $cells !== [];
     }
 
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
     private function processTableHeader(array $items, ParsingContext $context): void
     {
         $text = $this->itemProcessor->buildTitleTextWithNotePlaceholders($items, $context);
@@ -208,6 +216,9 @@ class ParagraphProcessor
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $item
+     */
     private function warnSkippedTableContent(array $item, ParsingContext $baseContext): void
     {
         if (! $this->itemProcessor->hasText([$item])) {
@@ -238,6 +249,9 @@ class ParagraphProcessor
         return $items;
     }
 
+    /**
+     * @param  array<string, mixed>  $para
+     */
     private function isParagraphTag(array $para): bool
     {
         return ($para['name'] ?? '') === 'para' && ($para['type'] ?? '') === 'tag';
@@ -269,6 +283,9 @@ class ParagraphProcessor
         ), true);
     }
 
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
     private function processChapterLabel(array $items, ParsingContext $baseContext, string $style): void
     {
         $context = new ParsingContext(
@@ -282,6 +299,9 @@ class ParagraphProcessor
         $this->itemProcessor->processItems($items, $context);
     }
 
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
     private function processSectionTitle(array $items, ParsingContext $baseContext): void
     {
         $context = new ParsingContext(
@@ -297,6 +317,9 @@ class ParagraphProcessor
         }
     }
 
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
     private function processSpeakerTitle(array $items, ParsingContext $baseContext): void
     {
         $context = new ParsingContext(
@@ -312,6 +335,9 @@ class ParagraphProcessor
         }
     }
 
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
     private function processReferenceTitle(array $items, ParsingContext $baseContext): void
     {
         $context = new ParsingContext(

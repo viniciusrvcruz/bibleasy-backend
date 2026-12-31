@@ -13,16 +13,20 @@ use App\Services\Chapter\DTOs\ChapterResponseDTO;
 use App\Services\Chapter\DTOs\VerseReferenceResponseDTO;
 use App\Services\Chapter\DTOs\VerseResponseDTO;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * Fetches chapter content from the database and maps to ChapterResponseDTO.
  * Raw DB result is cached; DTO is built on every request so mapping changes apply without cache invalidation.
+ *
+ * @phpstan-type RawReference array{slug: string, text: string}
+ * @phpstan-type RawVerse array{number: int, text: string, references: array<int, RawReference>}
+ * @phpstan-type RawChapter array{number: int, book_name: string, book_abbreviation: string, verses: array<int, RawVerse>}
+ *
+ * @extends AbstractCachedChapterAdapter<RawChapter>
  */
 class DatabaseChapterAdapter extends AbstractCachedChapterAdapter
 {
-    /**
-     * @return array{number: int, book_name: string, book_abbreviation: string, verses: array<int, array{number: int, text: string, titles: array, references: array<int, array{slug: string, text: string}>}>}
-     */
     protected function fetchRawChapter(
         Version $version,
         BookAbbreviationEnum $abbreviation,
@@ -43,7 +47,6 @@ class DatabaseChapterAdapter extends AbstractCachedChapterAdapter
             return [
                 'number' => $verse->number,
                 'text' => $verse->text,
-                'titles' => [],
                 'references' => $references,
             ];
         })->values()->all();
@@ -62,15 +65,15 @@ class DatabaseChapterAdapter extends AbstractCachedChapterAdapter
         BookAbbreviationEnum $abbreviation,
         int $number
     ): ChapterResponseDTO {
-        $verses = collect($raw['verses'] ?? [])->map(function (array $v) {
-            $references = collect($v['references'] ?? [])->map(
+        $verses = collect($raw['verses'])->map(function (array $v) {
+            $references = collect($v['references'])->map(
                 fn (array $ref) => new VerseReferenceResponseDTO(slug: $ref['slug'], text: $ref['text'])
             );
 
             return new VerseResponseDTO(
                 number: $v['number'],
                 text: $v['text'],
-                titles: collect($v['titles'] ?? []),
+                titles: new Collection,
                 references: $references->values()
             );
         });

@@ -22,11 +22,11 @@ class UsfmMarkerCleaner
         $markersPattern = implode('|', array_map('preg_quote', UsfmMarkers::FORMATTING_MARKERS));
 
         // Remove closing markers (e.g., \it*, \bd*)
-        $text = preg_replace('/\\\\('.$markersPattern.')\*/', '', $text);
+        $text = UsfmRegex::replace('/\\\\('.$markersPattern.')\*/', '', $text);
 
         // Remove opening markers with optional attributes (e.g., \it , \w|lemma="grace" )
         // Pattern matches: \marker, \marker|attributes, \marker followed by space or end
-        $text = preg_replace('/\\\\('.$markersPattern.')(?:\|[^\\\\]*)?(?:\s+|$)/', '', $text);
+        $text = UsfmRegex::replace('/\\\\('.$markersPattern.')(?:\|[^\\\\]*)?(?:\s+|$)/', '', $text);
 
         // Detect unmapped markers before removing them generically
         if ($book !== null && $lineNumber !== null) {
@@ -36,11 +36,11 @@ class UsfmMarkerCleaner
         // Remove any remaining character markers that follow the pattern \marker or \marker*
         // This catches any markers we might have missed (generic pattern)
         // Also handles markers that start with + (e.g., \+add, \+add*)
-        $text = preg_replace('/\\\\\+?[a-z]+\*/', '', $text); // Remove closing markers (including \+marker*)
-        $text = preg_replace('/\\\\\+?[a-z]+(?:\|[^\\\\]*)?(?:\s+|$)/', '', $text); // Remove opening markers with optional attributes (including \+marker)
+        $text = UsfmRegex::replace('/\\\\\+?[a-z]+\*/', '', $text); // Remove closing markers (including \+marker*)
+        $text = UsfmRegex::replace('/\\\\\+?[a-z]+(?:\|[^\\\\]*)?(?:\s+|$)/', '', $text); // Remove opening markers with optional attributes (including \+marker)
 
         // Clean up extra spaces that might have been left
-        $text = preg_replace('/\s+/', ' ', $text);
+        $text = UsfmRegex::replace('/\s+/', ' ', $text);
 
         return trim($text);
     }

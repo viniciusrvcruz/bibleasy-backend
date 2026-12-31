@@ -39,7 +39,7 @@ class ApiBibleStructureService
     public function fetch(string $externalVersionId, ?Closure $onPassageFetched = null): array
     {
         $books = $this->fetchBooks($externalVersionId);
-        $chapterIds = collect($books)->flatMap(fn (array $book) => $book['chapterIds'])->all();
+        $chapterIds = array_merge(...array_column($books, 'chapterIds'));
         $verses = $this->fetchVerseNumbers($externalVersionId, $chapterIds, $onPassageFetched);
 
         return [
@@ -65,11 +65,13 @@ class ApiBibleStructureService
 
         foreach ($data as $book) {
             // Introductions come as a chapter numbered "intro" and are not part of the structure.
-            $chapterIds = collect($book['chapters'] ?? [])
-                ->filter(fn (array $chapter) => ctype_digit((string) ($chapter['number'] ?? '')))
-                ->map(fn (array $chapter) => (string) $chapter['id'])
-                ->values()
-                ->all();
+            $chapterIds = [];
+
+            foreach ($book['chapters'] ?? [] as $chapter) {
+                if (ctype_digit((string) ($chapter['number'] ?? ''))) {
+                    $chapterIds[] = (string) $chapter['id'];
+                }
+            }
 
             if ($chapterIds === []) {
                 throw new VersionImportException('missing_chapters', "Api.Bible returned no chapters for book '{$book['id']}'");

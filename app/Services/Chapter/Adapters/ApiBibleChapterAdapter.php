@@ -21,6 +21,8 @@ use Illuminate\Support\Str;
  * Fetches chapter content from api.bible and maps to ChapterResponseDTO.
  * Raw API response is cached; parsing and DTO building run on every request.
  * Validates chapter exists in DB before making external requests.
+ *
+ * @extends AbstractCachedChapterAdapter<array<array-key, mixed>>
  */
 class ApiBibleChapterAdapter extends AbstractCachedChapterAdapter
 {
@@ -36,6 +38,10 @@ class ApiBibleChapterAdapter extends AbstractCachedChapterAdapter
         $this->validateChapterExists($version, $abbreviation, $number);
 
         $externalId = $version->external_version_id;
+
+        if ($externalId === null) {
+            throw ChapterSourceException::externalApiError("Version {$version->id} has no Api.Bible ID.");
+        }
 
         $baseUrl = rtrim((string) config('services.api_bible.base_url'), '/');
         $key = config('services.api_bible.key');
@@ -100,6 +106,8 @@ class ApiBibleChapterAdapter extends AbstractCachedChapterAdapter
      * Api.Bible requires every display of its content to be reported to FUMS with the
      * token of the request that served it. The token lives in the cached raw response,
      * so cached chapters keep reporting it.
+     *
+     * @param  array<array-key, mixed>  $raw
      */
     private function extractTracking(array $raw): ?ChapterTrackingDTO
     {

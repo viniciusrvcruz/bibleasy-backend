@@ -23,6 +23,9 @@ class WarningCollector
         $this->versionAbbreviation = $abbreviation;
     }
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     public function add(string $message, array $context = []): void
     {
         $this->warnings[] = [

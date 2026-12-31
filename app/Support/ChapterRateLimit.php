@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use LogicException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -48,7 +49,11 @@ class ChapterRateLimit
     {
         $version = $request->route('version');
 
-        return $version instanceof Version ? $version->id : $version;
+        return match (true) {
+            $version instanceof Version => $version->id,
+            is_string($version) => $version,
+            default => throw new LogicException('Chapter rate limit requires a {version} route parameter.'),
+        };
     }
 
     /**
@@ -88,7 +93,7 @@ class ChapterRateLimit
             }
 
             $versionId = self::getVersionId($request);
-            $ip = $request->ip();
+            $ip = $request->ip() ?? '';
 
             $key = $ip.'|'.$versionId;
 

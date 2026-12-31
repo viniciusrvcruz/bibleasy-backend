@@ -20,7 +20,8 @@ class UsfmReferenceProcessor
      * Process references from verse text: extract references and replace with {{slug}} in text
      * Supports all note types: footnotes (\f), endnotes (\fe), cross-references (\x),
      * extended footnotes (\ef), and extended cross-references (\ex)
-     * Returns [references, cleanText]
+     *
+     * @return array{Collection<int, VerseReferenceDTO>, string} References and clean text
      */
     public function process(string $text, int $startIndex = 1, ?string $book = null, ?int $lineNumber = null): array
     {
@@ -45,7 +46,7 @@ class UsfmReferenceProcessor
         }
 
         // Clean up extra spaces
-        $text = preg_replace('/\s+/', ' ', $text);
+        $text = UsfmRegex::replace('/\s+/', ' ', $text);
 
         return [$references, trim($text)];
     }
@@ -53,6 +54,7 @@ class UsfmReferenceProcessor
     /**
      * Process note markers (footnotes or cross-references)
      *
+     * @param  array{string, string}  $contentMarkers
      * @param  Collection<int, VerseReferenceDTO>  $references
      */
     private function processNoteMarkers(
@@ -68,7 +70,7 @@ class UsfmReferenceProcessor
         // Pattern to match note markers: \noteType + \refMarker REF \textMarker TEXT \noteType*
         $pattern = $this->buildNoteMarkerPattern($noteType, $refMarker, $textMarker);
 
-        return preg_replace_callback($pattern, function (array $match) use (&$references, &$index) {
+        return UsfmRegex::replaceCallback($pattern, function (array $match) use (&$references, &$index) {
             $referenceText = $this->extractAndCleanReferenceText($match[2] ?? '');
 
             if (empty($referenceText)) {
@@ -92,7 +94,7 @@ class UsfmReferenceProcessor
         $index = $startIndex;
         $pattern = '/\\\\rq\s+(.*?)\\\\rq\*/s';
 
-        return preg_replace_callback($pattern, function (array $match) use (&$references, &$index) {
+        return UsfmRegex::replaceCallback($pattern, function (array $match) use (&$references, &$index) {
             $referenceText = $this->extractAndCleanReferenceText($match[1]);
 
             if (empty($referenceText)) {
@@ -112,10 +114,10 @@ class UsfmReferenceProcessor
             $escapedNoteType = preg_quote($noteType, '/');
 
             // Remove complete note markers: \noteType ... \noteType*
-            $text = preg_replace('/\\\\'.$escapedNoteType.'[^*]*\\\\'.$escapedNoteType.'\*/', '', $text);
+            $text = UsfmRegex::replace('/\\\\'.$escapedNoteType.'[^*]*\\\\'.$escapedNoteType.'\*/', '', $text);
 
             // Remove incomplete note markers: \noteType (without closing)
-            $text = preg_replace('/\\\\'.$escapedNoteType.'[^\s]*/', '', $text);
+            $text = UsfmRegex::replace('/\\\\'.$escapedNoteType.'[^\s]*/', '', $text);
         }
 
         return $text;

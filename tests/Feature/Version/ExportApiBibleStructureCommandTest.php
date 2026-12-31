@@ -5,10 +5,18 @@ declare(strict_types=1);
 use App\Services\Version\Adapters\JsonYouVersionAdapter;
 use App\Services\Version\DTOs\FileDTO;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
+use Illuminate\Testing\PendingCommand;
 
+use function Pest\Laravel\artisan;
+
+/**
+ * @param  array<int, string>  $chapterNumbers
+ * @return array<string, mixed>
+ */
 function apiBibleBook(string $id, string $name, array $chapterNumbers): array
 {
     return [
@@ -18,6 +26,10 @@ function apiBibleBook(string $id, string $name, array $chapterNumbers): array
     ];
 }
 
+/**
+ * @param  array<int, string>  $verseIds
+ * @return array<string, mixed>
+ */
 function apiBiblePassage(string $id, array $verseIds): array
 {
     return ['data' => [
@@ -32,6 +44,14 @@ function apiBiblePassage(string $id, array $verseIds): array
             ], $verseIds),
         ]],
     ]];
+}
+
+function exportApiBibleStructure(string $externalVersionId = 'bible-01'): PendingCommand
+{
+    $command = artisan('api-bible:export-structure', ['external_version_id' => $externalVersionId]);
+    assert($command instanceof PendingCommand);
+
+    return $command;
 }
 
 describe('api-bible:export-structure', function () {
@@ -62,11 +82,11 @@ describe('api-bible:export-structure', function () {
             ),
         ]);
 
-        $this->artisan('api-bible:export-structure', ['external_version_id' => 'bible-01'])
+        exportApiBibleStructure()
             ->expectsOutputToContain('Exported 2 books, 3 chapters and 6 verses.')
             ->assertSuccessful();
 
-        $json = Storage::disk('local')->get('version-structures/bible-01.json');
+        $json = File::get(Storage::disk('local')->path('version-structures/bible-01.json'));
         $version = app(JsonYouVersionAdapter::class)->adapt([new FileDTO($json, 'bible-01.json', 'json')]);
 
         $structure = $version->books->mapWithKeys(fn ($book) => [
@@ -95,9 +115,9 @@ describe('api-bible:export-structure', function () {
             ),
         ]);
 
-        $this->artisan('api-bible:export-structure', ['external_version_id' => 'bible-01'])->assertSuccessful();
+        exportApiBibleStructure()->assertSuccessful();
 
-        $structure = Storage::disk('local')->json('version-structures/bible-01.json');
+        $structure = File::json(Storage::disk('local')->path('version-structures/bible-01.json'));
 
         expect(array_column($structure['books'][0]['chapters'][0]['verses'], 'id'))->toBe(['1', '2', '3', '4', '5']);
     });
@@ -108,7 +128,7 @@ describe('api-bible:export-structure', function () {
             'api.test/v1/bibles/bible-01/passages/*' => Http::response(apiBiblePassage('JON.1.1', ['JON.1.1'])),
         ]);
 
-        $this->artisan('api-bible:export-structure', ['external_version_id' => 'bible-01'])
+        exportApiBibleStructure()
             ->expectsOutputToContain("Api.Bible returned no verses for chapter 'JON.2'")
             ->assertFailed();
 
@@ -123,13 +143,13 @@ describe('api-bible:export-structure', function () {
             'api.test/v1/bibles/bible-01/passages/*' => Http::response(apiBiblePassage('JON.1.1', ['JON.1.1'])),
         ]);
 
-        $this->artisan('api-bible:export-structure', ['external_version_id' => 'bible-01'])->assertSuccessful();
+        exportApiBibleStructure()->assertSuccessful();
     });
 
     it('does not retry when Api.Bible rejects the request', function () {
         Http::fake(['api.test/*' => Http::response(['message' => 'Forbidden'], 403)]);
 
-        $this->artisan('api-bible:export-structure', ['external_version_id' => 'bible-01'])
+        exportApiBibleStructure()
             ->expectsOutputToContain('HTTP 403')
             ->assertFailed();
 
@@ -140,7 +160,7 @@ describe('api-bible:export-structure', function () {
         config(['services.api_bible.key' => $key]);
         Http::fake();
 
-        $this->artisan('api-bible:export-structure', ['external_version_id' => $id])
+        exportApiBibleStructure($id)
             ->expectsOutputToContain($message)
             ->assertFailed();
 
