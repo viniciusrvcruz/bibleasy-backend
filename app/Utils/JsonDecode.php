@@ -12,6 +12,8 @@ class JsonDecode
     /**
      * Decode JSON string to array, stripping UTF-8 BOM if present.
      * Returns null when content is not valid JSON.
+     *
+     * @return array<array-key, mixed>|null
      */
     public static function toArray(string $content): ?array
     {

@@ -12,6 +12,9 @@ use Illuminate\Validation\Rules\File;
 
 class SendSupportRequest extends FormRequest
 {
+    /**
+     * @return array<string, array<int, mixed>>
+     */
     public function rules(): array
     {
         return [

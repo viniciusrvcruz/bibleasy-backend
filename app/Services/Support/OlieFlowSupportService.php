@@ -69,6 +69,9 @@ class OlieFlowSupportService implements SupportServiceInterface
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function createProject(SendSupportDTO $dto): array
     {
         $payload = [
@@ -97,6 +100,9 @@ class OlieFlowSupportService implements SupportServiceInterface
         return $response->json('project');
     }
 
+    /**
+     * @return array{funnel_steps: array<int, array<string, mixed>>}
+     */
     private function getProjectDetails(string $projectId, SendSupportDTO $dto): array
     {
         $response = $this->httpClient()

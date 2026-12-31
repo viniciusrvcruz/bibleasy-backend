@@ -119,8 +119,7 @@ describe('Send Support via OlieFlow', function () {
                 return false;
             }
 
-            $answers = collect($request->data()['form_answers']);
-            $filesAnswer = $answers->firstWhere('id', 3);
+            $filesAnswer = array_column($request->data()['form_answers'], null, 'id')[3] ?? null;
 
             return isset($filesAnswer['answer'][0]['id'], $filesAnswer['answer'][0]['file_id'])
                 && $filesAnswer['answer'][0]['id'] === 'fake-file-id';
@@ -220,8 +219,7 @@ describe('Send Support via OlieFlow', function () {
                 return false;
             }
 
-            $answers = collect($request->data()['form_answers']);
-            $descAnswer = $answers->firstWhere('id', 2);
+            $descAnswer = array_column($request->data()['form_answers'], null, 'id')[2] ?? null;
 
             $answer = $descAnswer['answer'];
 
@@ -281,8 +279,7 @@ describe('Send Support via OlieFlow', function () {
                 return false;
             }
 
-            $answers = collect($request->data()['form_answers']);
-            $descAnswer = $answers->firstWhere('id', 2);
+            $descAnswer = array_column($request->data()['form_answers'], null, 'id')[2] ?? null;
 
             $answer = $descAnswer['answer'];
 

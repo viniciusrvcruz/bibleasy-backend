@@ -20,7 +20,8 @@ class UsfmReferenceProcessor
      * Process references from verse text: extract references and replace with {{slug}} in text
      * Supports all note types: footnotes (\f), endnotes (\fe), cross-references (\x),
      * extended footnotes (\ef), and extended cross-references (\ex)
-     * Returns [references, cleanText]
+     *
+     * @return array{Collection<int, VerseReferenceDTO>, string} References and clean text
      */
     public function process(string $text, int $startIndex = 1, ?string $book = null, ?int $lineNumber = null): array
     {
@@ -53,6 +54,7 @@ class UsfmReferenceProcessor
     /**
      * Process note markers (footnotes or cross-references)
      *
+     * @param  array{string, string}  $contentMarkers
      * @param  Collection<int, VerseReferenceDTO>  $references
      */
     private function processNoteMarkers(

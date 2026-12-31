@@ -12,6 +12,7 @@ use App\Services\Version\Interfaces\VersionAdapterInterface;
 
 class VersionAdapterFactory
 {
+    /** @var array<string, class-string<VersionAdapterInterface>> */
     private static array $adapters = [
         'json_thiago_bodruk' => JsonThiagoBodrukAdapter::class,
         'json_youversion' => JsonYouVersionAdapter::class,
@@ -29,6 +30,9 @@ class VersionAdapterFactory
         return app($adapterClass);
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getAvailableAdapterNames(): array
     {
         return array_keys(self::$adapters);

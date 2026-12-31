@@ -54,7 +54,8 @@ class UsfmLineParser
 
     /**
      * Extract verse number and content from \v marker
-     * Returns ['number' => int, 'content' => string] or null
+     *
+     * @return array{number: int, content: string}|null
      */
     public function parseVerse(string $line, string $book): ?array
     {

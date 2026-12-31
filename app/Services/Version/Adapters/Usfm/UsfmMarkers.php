@@ -49,6 +49,8 @@ class UsfmMarkers
 
     /**
      * Get all known markers (paragraph, formatting, and note markers)
+     *
+     * @return array<int, string>
      */
     public static function getAllKnownMarkers(): array
     {

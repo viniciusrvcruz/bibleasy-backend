@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Cache;
  * Base adapter that caches raw source data (API response or DB result) and applies
  * processRawToDto on every request. This way, code changes (e.g. parser or DTO mapping)
  * take effect immediately without cache invalidation; only the raw data is cached.
+ *
+ * @template TRaw of array<array-key, mixed>
  */
 abstract class AbstractCachedChapterAdapter implements ChapterSourceAdapterInterface
 {
@@ -41,6 +43,8 @@ abstract class AbstractCachedChapterAdapter implements ChapterSourceAdapterInter
 
     /**
      * Fetch raw chapter data from source. Return value must be serializable (array).
+     *
+     * @return TRaw
      */
     abstract protected function fetchRawChapter(
         Version $version,
@@ -50,6 +54,8 @@ abstract class AbstractCachedChapterAdapter implements ChapterSourceAdapterInter
 
     /**
      * Transform raw data into ChapterResponseDTO. Runs on every request so code changes apply without cache invalidation.
+     *
+     * @param  TRaw  $raw
      */
     abstract protected function processRawToDto(
         array $raw,

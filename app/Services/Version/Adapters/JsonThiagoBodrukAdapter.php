@@ -61,6 +61,9 @@ class JsonThiagoBodrukAdapter implements VersionAdapterInterface
         return new VersionDTO($books);
     }
 
+    /**
+     * @param  array<array-key, mixed>  $bookChapters
+     */
     private function parseBook(array $bookChapters, string $bookName, int $index): BookDTO
     {
         $abbreviation = BookAbbreviationEnum::cases()[$index];
@@ -79,6 +82,9 @@ class JsonThiagoBodrukAdapter implements VersionAdapterInterface
         return new BookDTO($bookName, $abbreviation, $chapters);
     }
 
+    /**
+     * @param  array<array-key, mixed>  $verses
+     */
     private function parseChapter(array $verses, int $chapterIndex, string $bookName): ChapterDTO
     {
         $verses = collect($verses)->map(function (mixed $text, int|string $verseIndex) use ($chapterIndex, $bookName) {
