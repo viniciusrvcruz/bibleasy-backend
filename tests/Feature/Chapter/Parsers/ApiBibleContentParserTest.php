@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\VerseTitlePositionEnum;
 use App\Enums\VerseTitleTypeEnum;
 use App\Services\Chapter\Parsers\ApiBibleContentParser;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 
 describe('ApiBibleContentParser', function () {
@@ -279,7 +280,7 @@ describe('ApiBibleContentParser', function () {
         $log = Log::spy();
 
         $path = dirname(__DIR__, 3).'/Fixtures/api_bible_chapter_content.json';
-        $json = json_decode(file_get_contents($path), true);
+        $json = File::json($path);
         $content = $json['data']['content'];
 
         $parser = app(ApiBibleContentParser::class);

@@ -39,7 +39,7 @@ class ApiBibleStructureService
     public function fetch(string $externalVersionId, ?Closure $onPassageFetched = null): array
     {
         $books = $this->fetchBooks($externalVersionId);
-        $chapterIds = collect($books)->flatMap(fn (array $book) => $book['chapterIds'])->all();
+        $chapterIds = array_merge(...array_column($books, 'chapterIds'));
         $verses = $this->fetchVerseNumbers($externalVersionId, $chapterIds, $onPassageFetched);
 
         return [

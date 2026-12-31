@@ -31,7 +31,7 @@ beforeEach(function () {
 
         $data[0]['chapters'][] = array_fill(0, 216, 'Sample verse text');
 
-        return json_encode($data);
+        return json_encode($data, JSON_THROW_ON_ERROR);
     };
 });
 
@@ -132,7 +132,7 @@ describe('Version Import', function () {
                 'name' => $name,
                 'chapters' => [],
             ];
-        }, $this->allBookNames));
+        }, $this->allBookNames), JSON_THROW_ON_ERROR);
 
         $file = UploadedFile::fake()->createWithContent('bible.json', $invalidJson);
 
@@ -157,7 +157,7 @@ describe('Version Import', function () {
                 'name' => $name,
                 'chapters' => [['   ', '']],
             ];
-        }, $this->allBookNames));
+        }, $this->allBookNames), JSON_THROW_ON_ERROR);
 
         $file = UploadedFile::fake()->createWithContent('bible.json', $invalidJson);
 

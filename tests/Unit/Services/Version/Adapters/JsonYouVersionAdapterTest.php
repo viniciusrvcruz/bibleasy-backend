@@ -29,7 +29,7 @@ describe('JsonYouVersionAdapter', function () {
                     ],
                 ],
             ],
-        ]);
+        ], JSON_THROW_ON_ERROR);
 
         $files = [
             new FileDTO(
@@ -64,7 +64,7 @@ describe('JsonYouVersionAdapter', function () {
                     ],
                 ],
             ],
-        ]);
+        ], JSON_THROW_ON_ERROR);
 
         $files = [
             new FileDTO(content: $json, fileName: 'bible.json', extension: 'json'),
@@ -80,7 +80,7 @@ describe('JsonYouVersionAdapter', function () {
     })->throws(VersionImportException::class, 'At least one file is required');
 
     it('throws exception for non-json file extension', function () {
-        $json = json_encode(['books' => []]);
+        $json = json_encode(['books' => []], JSON_THROW_ON_ERROR);
         $files = [
             new FileDTO(content: $json, fileName: 'bible.txt', extension: 'txt'),
         ];
@@ -89,7 +89,7 @@ describe('JsonYouVersionAdapter', function () {
     })->throws(VersionImportException::class, 'File must have .json extension');
 
     it('throws exception when books key is missing', function () {
-        $json = json_encode(['text_direction' => 'ltr']);
+        $json = json_encode(['text_direction' => 'ltr'], JSON_THROW_ON_ERROR);
         $files = [
             new FileDTO(content: $json, fileName: 'bible.json', extension: 'json'),
         ];
@@ -105,7 +105,7 @@ describe('JsonYouVersionAdapter', function () {
                     'chapters' => [['id' => '1', 'verses' => [['id' => '1']]]],
                 ],
             ],
-        ]);
+        ], JSON_THROW_ON_ERROR);
         $files = [
             new FileDTO(content: $json, fileName: 'bible.json', extension: 'json'),
         ];
@@ -121,7 +121,7 @@ describe('JsonYouVersionAdapter', function () {
                     'chapters' => [['id' => '1', 'verses' => [['id' => '1']]]],
                 ],
             ],
-        ]);
+        ], JSON_THROW_ON_ERROR);
         $files = [
             new FileDTO(content: $json, fileName: 'bible.json', extension: 'json'),
         ];
@@ -138,7 +138,7 @@ describe('JsonYouVersionAdapter', function () {
                     'chapters' => [['id' => '1', 'verses' => [['id' => '1']]]],
                 ],
             ],
-        ]);
+        ], JSON_THROW_ON_ERROR);
         $files = [
             new FileDTO(content: $json, fileName: 'bible.json', extension: 'json'),
         ];
@@ -157,7 +157,7 @@ describe('JsonYouVersionAdapter', function () {
                     ],
                 ],
             ],
-        ]);
+        ], JSON_THROW_ON_ERROR);
         $files = [
             new FileDTO(content: $json, fileName: 'bible.json', extension: 'json'),
         ];
@@ -176,7 +176,7 @@ describe('JsonYouVersionAdapter', function () {
                     ],
                 ],
             ],
-        ]);
+        ], JSON_THROW_ON_ERROR);
         $files = [
             new FileDTO(content: $json, fileName: 'bible.json', extension: 'json'),
         ];

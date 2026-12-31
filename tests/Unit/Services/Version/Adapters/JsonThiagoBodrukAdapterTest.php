@@ -14,7 +14,7 @@ describe('JsonThiagoBodrukAdapter', function () {
     it('adapts valid json to DTO', function () {
         $json = json_encode([
             ['name' => 'Gênesis', 'chapters' => [['Verse 1', 'Verse 2']]],
-        ]);
+        ], JSON_THROW_ON_ERROR);
 
         $files = [
             new FileDTO(
@@ -37,7 +37,7 @@ describe('JsonThiagoBodrukAdapter', function () {
 
     it('removes BOM from content', function () {
         $bom = pack('H*', 'EFBBBF');
-        $json = $bom.json_encode([['name' => 'Gênesis', 'chapters' => [['Verse']]]]);
+        $json = $bom.json_encode([['name' => 'Gênesis', 'chapters' => [['Verse']]]], JSON_THROW_ON_ERROR);
 
         $files = [
             new FileDTO(
@@ -58,7 +58,7 @@ describe('JsonThiagoBodrukAdapter', function () {
     })->throws(VersionImportException::class, 'At least one file is required');
 
     it('throws exception for non-json file extension', function () {
-        $json = json_encode([['name' => 'Gênesis', 'chapters' => [['Verse']]]]);
+        $json = json_encode([['name' => 'Gênesis', 'chapters' => [['Verse']]]], JSON_THROW_ON_ERROR);
 
         $files = [
             new FileDTO(
@@ -72,7 +72,7 @@ describe('JsonThiagoBodrukAdapter', function () {
     })->throws(VersionImportException::class, 'File must have .json extension');
 
     it('throws exception for missing book name', function () {
-        $json = json_encode([['chapters' => [['Verse']]]]);
+        $json = json_encode([['chapters' => [['Verse']]]], JSON_THROW_ON_ERROR);
 
         $files = [
             new FileDTO(
@@ -110,7 +110,7 @@ describe('JsonThiagoBodrukAdapter', function () {
     })->throws(VersionImportException::class);
 
     it('throws exception for book without chapters array', function () {
-        $json = json_encode([['name' => 'Gênesis', 'invalid' => 'structure']]);
+        $json = json_encode([['name' => 'Gênesis', 'invalid' => 'structure']], JSON_THROW_ON_ERROR);
 
         $files = [
             new FileDTO(
@@ -124,7 +124,7 @@ describe('JsonThiagoBodrukAdapter', function () {
     })->throws(VersionImportException::class, 'must be an array of chapters');
 
     it('throws exception for non-array chapter', function () {
-        $json = json_encode([['name' => 'Gênesis', 'chapters' => ['not an array']]]);
+        $json = json_encode([['name' => 'Gênesis', 'chapters' => ['not an array']]], JSON_THROW_ON_ERROR);
 
         $files = [
             new FileDTO(
@@ -138,7 +138,7 @@ describe('JsonThiagoBodrukAdapter', function () {
     })->throws(VersionImportException::class, 'must be an array');
 
     it('throws exception for non-string verse', function () {
-        $json = json_encode([['name' => 'Gênesis', 'chapters' => [[123]]]]);
+        $json = json_encode([['name' => 'Gênesis', 'chapters' => [[123]]]], JSON_THROW_ON_ERROR);
 
         $files = [
             new FileDTO(
