@@ -216,6 +216,7 @@ Pacote `app/Services/Version/Adapters/Usfm/`:
 | `UsfmBookParser` | Monta capítulos e versículos; texto depois de um marcador de parágrafo (`\p`, `\q`, …) continua o versículo anterior, com quebra de linha |
 | `UsfmReferenceProcessor` | Extrai notas e as troca por `{{slug}}` |
 | `UsfmMarkerCleaner` + `UsfmMarkers` | Remove formatação (`\add`, `\wj`, …) e registra marcador desconhecido no log |
+| `UsfmRegex` | Substituições por regex que interrompem a importação (`invalid_usfm_text`) se o motor de regex falhar |
 
 Notas viram `VerseReferenceDTO`. O `slug` é um índice numérico em string, começando em `1` dentro do versículo (`{{1}}`, `{{2}}`, …). Tipos reconhecidos (`UsfmMarkers::NOTE_MARKERS`, mais `\rq`, tratado à parte no `UsfmReferenceProcessor`):
 

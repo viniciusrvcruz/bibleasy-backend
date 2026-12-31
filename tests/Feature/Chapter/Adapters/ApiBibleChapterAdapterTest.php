@@ -66,6 +66,32 @@ describe('ApiBibleChapterAdapter', function () {
         Http::assertNothingSent();
     });
 
+    it('throws externalApiError when the version has no Api.Bible ID', function () {
+        $version = Version::factory()->create([
+            'text_source' => VersionTextSourceEnum::API_BIBLE,
+            'external_version_id' => null,
+        ]);
+        $book = Book::factory()->create([
+            'version_id' => $version->id,
+            'abbreviation' => BookAbbreviationEnum::PSA,
+        ]);
+        Chapter::factory()->create(['number' => 1, 'book_id' => $book->id]);
+
+        Http::fake();
+
+        $adapter = app(ApiBibleChapterAdapter::class);
+
+        try {
+            $adapter->getChapter($version, BookAbbreviationEnum::PSA, 1);
+            $this->fail('Expected '.ChapterSourceException::class.' to be thrown.');
+        } catch (ChapterSourceException $e) {
+            expect($e->getErrorType())->toBe('external_api_error')
+                ->and($e->getMessage())->toBe("Version {$version->id} has no Api.Bible ID.");
+        }
+
+        Http::assertNothingSent();
+    });
+
     it('returns ChapterResponseDTO when API response is valid', function () {
         $version = Version::factory()->create([
             'text_source' => VersionTextSourceEnum::API_BIBLE,
@@ -108,7 +134,7 @@ describe('ApiBibleChapterAdapter', function () {
         expect($dto->number)->toBe(119)
             ->and($dto->bookName)->toBe('Salmos')
             ->and($dto->verses)->toHaveCount(1)
-            ->and($dto->verses->first()->text)->toBe("Verse text\n");
+            ->and($dto->verses->firstOrFail()->text)->toBe("Verse text\n");
     });
 
     describe('tracking', function () {

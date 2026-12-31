@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Services\Version\Adapters\JsonYouVersionAdapter;
 use App\Services\Version\DTOs\FileDTO;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
@@ -85,7 +86,7 @@ describe('api-bible:export-structure', function () {
             ->expectsOutputToContain('Exported 2 books, 3 chapters and 6 verses.')
             ->assertSuccessful();
 
-        $json = Storage::disk('local')->get('version-structures/bible-01.json');
+        $json = File::get(Storage::disk('local')->path('version-structures/bible-01.json'));
         $version = app(JsonYouVersionAdapter::class)->adapt([new FileDTO($json, 'bible-01.json', 'json')]);
 
         $structure = $version->books->mapWithKeys(fn ($book) => [
@@ -116,7 +117,7 @@ describe('api-bible:export-structure', function () {
 
         exportApiBibleStructure()->assertSuccessful();
 
-        $structure = Storage::disk('local')->json('version-structures/bible-01.json');
+        $structure = File::json(Storage::disk('local')->path('version-structures/bible-01.json'));
 
         expect(array_column($structure['books'][0]['chapters'][0]['verses'], 'id'))->toBe(['1', '2', '3', '4', '5']);
     });

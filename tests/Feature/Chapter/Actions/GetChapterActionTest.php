@@ -46,8 +46,8 @@ describe('GetChapterAction', function () {
         $first = $action->execute(1, BookAbbreviationEnum::GEN, $version);
         $second = $action->execute(1, BookAbbreviationEnum::GEN, $version);
 
-        expect($first->verses->first()->text)->toBe('Cached.')
-            ->and($second->verses->first()->text)->toBe('Cached.');
+        expect($first->verses->firstOrFail()->text)->toBe('Cached.')
+            ->and($second->verses->firstOrFail()->text)->toBe('Cached.');
     });
 
     it('uses cache key with version id and book and chapter number', function () {

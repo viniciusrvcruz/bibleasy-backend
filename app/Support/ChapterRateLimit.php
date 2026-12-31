@@ -93,7 +93,7 @@ class ChapterRateLimit
             }
 
             $versionId = self::getVersionId($request);
-            $ip = $request->ip();
+            $ip = $request->ip() ?? '';
 
             $key = $ip.'|'.$versionId;
 

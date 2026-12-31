@@ -26,7 +26,7 @@ class CheckChapterRateLimitBlock
         }
 
         $versionId = ChapterRateLimit::getVersionId($request);
-        $ip = $request->ip();
+        $ip = $request->ip() ?? '';
 
         $blockKey = ChapterRateLimit::getBlockKey($ip, $versionId);
 

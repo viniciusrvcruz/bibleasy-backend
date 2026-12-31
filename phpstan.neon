@@ -11,7 +11,7 @@ parameters:
         - routes/
         - tests/
 
-    level: 7
+    level: 8
 
     # Validators deliberately re-check DTO types at runtime because adapters build
     # collections from untrusted input; don't treat PHPDoc generics as guarantees.

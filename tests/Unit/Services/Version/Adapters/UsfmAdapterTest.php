@@ -28,11 +28,11 @@ USFM;
         $result = $adapter->adapt([$file]);
 
         expect($result->books)->toHaveCount(1)
-            ->and($result->books->first()->name)->toBe('Mateus')
-            ->and($result->books->first()->abbreviation)->toBe(BookAbbreviationEnum::MAT)
-            ->and($result->books->first()->chapters)->toHaveCount(1)
-            ->and($result->books->first()->chapters->first()->number)->toBe(1)
-            ->and($result->books->first()->chapters->first()->verses)->toHaveCount(2);
+            ->and($result->books->firstOrFail()->name)->toBe('Mateus')
+            ->and($result->books->firstOrFail()->abbreviation)->toBe(BookAbbreviationEnum::MAT)
+            ->and($result->books->firstOrFail()->chapters)->toHaveCount(1)
+            ->and($result->books->firstOrFail()->chapters->firstOrFail()->number)->toBe(1)
+            ->and($result->books->firstOrFail()->chapters->firstOrFail()->verses)->toHaveCount(2);
     });
 
     it('extracts book name from \h marker', function () {
@@ -52,7 +52,7 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        expect($result->books->first()->name)->toBe('Gênesis');
+        expect($result->books->firstOrFail()->name)->toBe('Gênesis');
     });
 
     it('extracts chapters from \c marker', function () {
@@ -74,9 +74,9 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        expect($result->books->first()->chapters)->toHaveCount(2)
-            ->and($result->books->first()->chapters->first()->number)->toBe(1)
-            ->and($result->books->first()->chapters->last()->number)->toBe(2);
+        expect($result->books->firstOrFail()->chapters)->toHaveCount(2)
+            ->and($result->books->firstOrFail()->chapters->firstOrFail()->number)->toBe(1)
+            ->and($result->books->firstOrFail()->chapters[1]->number)->toBe(2);
     });
 
     it('extracts verses from \v marker', function () {
@@ -98,13 +98,13 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        $verses = $result->books->first()->chapters->first()->verses;
+        $verses = $result->books->firstOrFail()->chapters->firstOrFail()->verses;
 
         expect($verses)->toHaveCount(3)
-            ->and($verses->get(0)->number)->toBe(1)
-            ->and($verses->get(0)->text)->toBe('Primeiro versículo')
-            ->and($verses->get(1)->number)->toBe(2)
-            ->and($verses->get(2)->number)->toBe(3);
+            ->and($verses[0]->number)->toBe(1)
+            ->and($verses[0]->text)->toBe('Primeiro versículo')
+            ->and($verses[1]->number)->toBe(2)
+            ->and($verses[2]->number)->toBe(3);
     });
 
     it('extracts and processes references', function () {
@@ -124,11 +124,11 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        $verse = $result->books->first()->chapters->first()->verses->first();
+        $verse = $result->books->firstOrFail()->chapters->firstOrFail()->verses->firstOrFail();
 
         expect($verse->references)->toHaveCount(1)
-            ->and($verse->references->first()->slug)->toBe('1')
-            ->and($verse->references->first()->text)->toBe('Ou "Cristo." Messias é a palavra em hebraico para Cristo em grego.')
+            ->and($verse->references->firstOrFail()->slug)->toBe('1')
+            ->and($verse->references->firstOrFail()->text)->toBe('Ou "Cristo." Messias é a palavra em hebraico para Cristo em grego.')
             ->and($verse->text)->toContain('{{1}}');
     });
 
@@ -149,13 +149,13 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        $verse = $result->books->first()->chapters->first()->verses->first();
+        $verse = $result->books->firstOrFail()->chapters->firstOrFail()->verses->firstOrFail();
 
         expect($verse->references)->toHaveCount(2)
             ->and($verse->text)->toContain('{{1}}')
             ->and($verse->text)->toContain('{{2}}')
-            ->and($verse->references->get(0)->slug)->toBe('1')
-            ->and($verse->references->get(1)->slug)->toBe('2');
+            ->and($verse->references[0]->slug)->toBe('1')
+            ->and($verse->references[1]->slug)->toBe('2');
     });
 
     it('adds newline to last verse when \p marker is found', function () {
@@ -177,11 +177,11 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        $verses = $result->books->first()->chapters->first()->verses;
+        $verses = $result->books->firstOrFail()->chapters->firstOrFail()->verses;
 
         expect($verses)->not->toBeNull()
             ->and($verses)->not->toBeEmpty()
-            ->and($verses->first()->text)->toEndWith("\n");
+            ->and($verses->firstOrFail()->text)->toEndWith("\n");
     });
 
     it('validates file extension', function () {
@@ -265,8 +265,8 @@ USFM;
         $result = $adapter->adapt([$file1, $file2]);
 
         expect($result->books)->toHaveCount(2)
-            ->and($result->books->get(0)->name)->toBe('Mateus')
-            ->and($result->books->get(1)->name)->toBe('Marcos');
+            ->and($result->books[0]->name)->toBe('Mateus')
+            ->and($result->books[1]->name)->toBe('Marcos');
     });
 
     it('cleans verse text by removing reference markers', function () {
@@ -286,7 +286,7 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        $verse = $result->books->first()->chapters->first()->verses->first();
+        $verse = $result->books->firstOrFail()->chapters->firstOrFail()->verses->firstOrFail();
 
         expect($verse->text)->not->toContain('\f')
             ->and($verse->text)->not->toContain('\fr')
@@ -311,7 +311,7 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        expect($result->books->first()->abbreviation)->toBe(BookAbbreviationEnum::MAT);
+        expect($result->books->firstOrFail()->abbreviation)->toBe(BookAbbreviationEnum::MAT);
     });
 
     it('removes formatting markers from verse text', function () {
@@ -331,7 +331,7 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        $verse = $result->books->first()->chapters->first()->verses->first();
+        $verse = $result->books->firstOrFail()->chapters->firstOrFail()->verses->firstOrFail();
 
         expect($verse->text)->not->toContain('\it')
             ->and($verse->text)->not->toContain('\it*')
@@ -356,7 +356,7 @@ USFM;
         $adapter = app(UsfmAdapter::class);
         $result = $adapter->adapt([$file]);
 
-        $verse = $result->books->first()->chapters->first()->verses->first();
+        $verse = $result->books->firstOrFail()->chapters->firstOrFail()->verses->firstOrFail();
 
         expect($verse->text)->not->toContain('\it')
             ->and($verse->text)->not->toContain('\it*')
